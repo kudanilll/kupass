@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A new color palette: a deep green (`#0C6A4B`) with grey-green, sage and cream in the light theme, and mint on dark teal in the dark theme. The app icon and the splash screen use it too.
+
 - The code is split into core modules (security, data, design system) built with shared Gradle convention plugins. The app behaves exactly as before, and CI now checks every module.
 - The Home tab is now called Vault (Brankas in Indonesian) and uses a padlock icon.
 - Encrypted backups now use the name `kupass-backup.kupass`, with the same portable v2 encrypted JSON format. Older `.json` backups remain importable, and import detects the format from validated content rather than filenames or provider MIME types.
