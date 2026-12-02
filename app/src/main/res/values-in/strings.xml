@@ -122,7 +122,7 @@
     <string name="settings_autofill_off">Nonaktif. Ketuk untuk memilih Kupass</string>
     <string name="settings_offer_save">Tawarkan simpan login</string>
     <string name="settings_offer_save_desc">Tanya untuk menyimpan login yang belum ada di Kupass</string>
-    <string name="settings_autofill_browser">Aktifkan Kupass di %1$s</string>
+    <string name="settings_autofill_browser">Pakai Kupass di %1$s</string>
     <string name="lock_title">Sesi terkunci</string>
     <string name="lock_message">Buka kunci untuk melihat atau mengubah akun sampai sesi terkunci setelah batas waktu di latar belakang. Jelajahi dan tambah akun tetap tersedia.</string>
     <string name="lock_button_unlock">Buka kunci</string>

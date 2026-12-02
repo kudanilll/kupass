@@ -41,8 +41,52 @@ class AutofillSettingsTest {
     }
 
     @Test
-    fun `no button for a browser without that page`() {
+    fun `Firefox opens its Passwords page`() {
         defaultBrowser(FIREFOX)
+        passwordsPage(FIREFOX)
+
+        val settings = requireNotNull(AutofillSettings.browserSettings(context))
+
+        assertEquals("Firefox", settings.browserName)
+        assertEquals(Intent.ACTION_VIEW, settings.intent.action)
+        assertEquals("fenix://settings_logins", settings.intent.dataString)
+        assertEquals(FIREFOX, settings.intent.`package`)
+    }
+
+    @Test
+    fun `Firefox Beta opens its Passwords page under its own scheme`() {
+        defaultBrowser(FIREFOX_BETA)
+        passwordsPage(FIREFOX_BETA, "fenix-beta://settings_logins")
+
+        val settings = requireNotNull(AutofillSettings.browserSettings(context))
+
+        assertEquals("fenix-beta://settings_logins", settings.intent.dataString)
+        assertEquals(FIREFOX_BETA, settings.intent.`package`)
+    }
+
+    @Test
+    fun `a browser with both pages opens its autofill page`() {
+        defaultBrowser(CHROME)
+        passwordsPage(CHROME)
+        settingsPage(CHROME)
+
+        val settings = requireNotNull(AutofillSettings.browserSettings(context))
+
+        assertEquals(Intent.ACTION_APPLICATION_PREFERENCES, settings.intent.action)
+    }
+
+    @Test
+    fun `no button for a browser that opens neither page`() {
+        defaultBrowser(OTHER)
+
+        assertNull(AutofillSettings.browserSettings(context))
+    }
+
+    @Test
+    fun `another browser's page does not count`() {
+        defaultBrowser(OTHER)
+        settingsPage(CHROME)
+        passwordsPage(FIREFOX)
 
         assertNull(AutofillSettings.browserSettings(context))
     }
@@ -73,6 +117,14 @@ class AutofillSettingsTest {
             )
     }
 
+    private fun passwordsPage(packageName: String, page: String = "fenix://settings_logins") {
+        shadowOf(context.packageManager)
+            .addResolveInfoForIntent(
+                Intent(Intent.ACTION_VIEW, page.toUri()).setPackage(packageName),
+                resolveInfo(packageName),
+            )
+    }
+
     private fun resolveInfo(packageName: String) =
         ResolveInfo().apply {
             activityInfo =
@@ -82,7 +134,7 @@ class AutofillSettingsTest {
                     applicationInfo =
                         ApplicationInfo().apply {
                             this.packageName = packageName
-                            nonLocalizedLabel = if (packageName == CHROME) "Chrome" else "Firefox"
+                            nonLocalizedLabel = LABELS.getValue(packageName)
                         }
                 }
         }
@@ -90,5 +142,14 @@ class AutofillSettingsTest {
     private companion object {
         const val CHROME = "com.android.chrome"
         const val FIREFOX = "org.mozilla.firefox"
+        const val FIREFOX_BETA = "org.mozilla.firefox_beta"
+        const val OTHER = "com.example.browser"
+        val LABELS =
+            mapOf(
+                CHROME to "Chrome",
+                FIREFOX to "Firefox",
+                FIREFOX_BETA to "Firefox Beta",
+                OTHER to "Other",
+            )
     }
 }

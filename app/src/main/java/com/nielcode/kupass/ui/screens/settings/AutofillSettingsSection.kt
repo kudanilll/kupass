@@ -126,7 +126,7 @@ internal fun AutofillServiceItem(
     )
 }
 
-/** Opens the browser's page with its "Autofill using another service" switch. */
+/** Opens the default browser's page for using Kupass there. */
 @Composable
 private fun BrowserSettingsButton(browser: BrowserSettings, onOpen: (Intent) -> Unit) {
     val label = stringResource(R.string.settings_autofill_browser, browser.browserName)
