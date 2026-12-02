@@ -65,7 +65,7 @@ com/nielcode/kupass/
 │       └── repository/VaultEntityMapping.kt  field encrypt/decrypt, identity, search match, sort
 ├── update/                       in-app updates: AppVersion (tag order), ReleaseFeed (GitHub list + newest eligible release), ReleaseSource (feed request), UpdateChecker (GitHub at most hourly, newer releases remembered), UpdateDownloader (APK + SHA-256), UpdateInstaller + UpdateInstallReceiver (PackageInstaller self-update), UpdateManager (dialog state). Device-QA builds (`-Pkupass.updateFeedUrl`) also merge `app/src/qaFeed/`: plain HTTP to loopback only
 ├── ui/
-│   ├── components/                BottomNav (+ navSpring, BottomNavHeight), MainTab, EmptyState, SectionHeader, SectionItem (+ SwitchSectionItem), VaultTextField (+ PasswordVisibilityToggle), DeletePasswordDialog, SingleChoiceDialog
+│   ├── components/                BottomNav (+ navSpring, BottomNavHeight), MainTab, EmptyState, SectionHeader, SectionItem, VaultTextField (+ PasswordVisibilityToggle), DeletePasswordDialog, TopFade (status bar scrim), MochiOverlayAccessibility (`mochiOverlayOpen()`: hides the page from TalkBack behind a Mochi dialog or menu)
 │   ├── screens/
 │   │   ├── MainAppScreen.kt       routes, state-hoisting MainPagerScreen + stateless MainPagerContent, hide-on-scroll BottomNav, auth-bound backup dialogs + SAF launchers, event toasts
 │   │   ├── EntryNavigation.kt     `AppNavigator`, protected detail/editor entries, the screen transitions, and the pre-ViewModel authorization gate
@@ -79,8 +79,8 @@ com/nielcode/kupass/
 │   │   ├── lock/LockScreen.kt     locked state / "set up a screen lock" guidance
 │   │   ├── detail/                PasswordDetailScreen (+ copyToClipboard), PasswordDetailViewModel
 │   │   ├── editor/                PasswordEditorScreen (EditorFormState, top bar, form), PasswordEditorViewModel
-│   │   └── settings/SettingsScreen.kt   language/auto-lock/theme dialogs, on/off switches, Check for updates, about links
-│   └── theme/                     Color.kt, Theme.kt (KupassTheme), Type.kt (Heming display, Google Sans Flex body) + AppearanceSettings.kt (apply language/night mode; from Android 12 the system keeps the night mode, so the splash screen matches)
+│   │   └── settings/              SettingsScreen (Mochi cards: language/auto-lock/theme menus, on/off switches, Check for updates, about links), SettingsRows (SettingsSection, SettingsRow, SwitchRow, SettingsPickerRow: Mochi rows whose text wraps), AutofillSettingsSection (service row, browser settings button, save offer)
+│   └── theme/                     Color.kt, Theme.kt (KupassTheme), MochiColors.kt (Mochi theme from the Kupass colors), Type.kt (Heming display, Google Sans Flex body) + AppearanceSettings.kt (apply language/night mode; from Android 12 the system keeps the night mode, so the splash screen matches)
 └── utils/
     ├── AppConfig.kt               int codes for language/theme/dynamic color
     └── UrlUtils.kt                openUrl() with ActivityNotFoundException guard
