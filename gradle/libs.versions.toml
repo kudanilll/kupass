@@ -23,6 +23,8 @@ ksp = "2.3.13"
 lifecycleRuntimeKtx = "2.11.0"
 lifecycleViewmodelCompose = "2.11.0"
 material = "1.14.0"
+# Pinned: review the Mochi components Kupass uses before every upgrade (docs/codebase/CONCERNS.md).
+mochiCompose = "0.3.0"
 navigation3 = "1.2.1"
 ossLicenses = "0.13.0"
 playServicesOssLicenses = "17.5.3"
@@ -64,6 +66,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+mochi-compose = { group = "io.github.feice11", name = "mochi-compose", version.ref = "mochiCompose" }
 play-services-oss-licenses = { group = "com.google.android.gms", name = "play-services-oss-licenses", version.ref = "playServicesOssLicenses" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 

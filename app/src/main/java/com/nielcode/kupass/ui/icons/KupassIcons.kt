@@ -93,71 +93,6 @@ object KupassIcons {
         }
     }
 
-    val Code: ImageVector by lazy {
-        icon("Code") {
-            filledPath {
-                moveTo(9.4f, 16.6f)
-                lineTo(4.8f, 12.0f)
-                lineToRelative(4.6f, -4.6f)
-                lineTo(8.0f, 6.0f)
-                lineToRelative(-6.0f, 6.0f)
-                lineToRelative(6.0f, 6.0f)
-                lineToRelative(1.4f, -1.4f)
-                close()
-                moveTo(14.6f, 16.6f)
-                lineToRelative(4.6f, -4.6f)
-                lineToRelative(-4.6f, -4.6f)
-                lineTo(16.0f, 6.0f)
-                lineToRelative(6.0f, 6.0f)
-                lineToRelative(-6.0f, 6.0f)
-                lineToRelative(-1.4f, -1.4f)
-                close()
-            }
-        }
-    }
-
-    val ColorLens: ImageVector by lazy {
-        icon("ColorLens") {
-            filledPath {
-                moveTo(12.0f, 3.0f)
-                curveToRelative(-4.97f, 0.0f, -9.0f, 4.03f, -9.0f, 9.0f)
-                reflectiveCurveToRelative(4.03f, 9.0f, 9.0f, 9.0f)
-                curveToRelative(0.83f, 0.0f, 1.5f, -0.67f, 1.5f, -1.5f)
-                curveToRelative(0.0f, -0.39f, -0.15f, -0.74f, -0.39f, -1.01f)
-                curveToRelative(-0.23f, -0.26f, -0.38f, -0.61f, -0.38f, -0.99f)
-                curveToRelative(0.0f, -0.83f, 0.67f, -1.5f, 1.5f, -1.5f)
-                lineTo(16.0f, 16.0f)
-                curveToRelative(2.76f, 0.0f, 5.0f, -2.24f, 5.0f, -5.0f)
-                curveToRelative(0.0f, -4.42f, -4.03f, -8.0f, -9.0f, -8.0f)
-                close()
-                moveTo(6.5f, 12.0f)
-                curveToRelative(-0.83f, 0.0f, -1.5f, -0.67f, -1.5f, -1.5f)
-                reflectiveCurveTo(5.67f, 9.0f, 6.5f, 9.0f)
-                reflectiveCurveTo(8.0f, 9.67f, 8.0f, 10.5f)
-                reflectiveCurveTo(7.33f, 12.0f, 6.5f, 12.0f)
-                close()
-                moveTo(9.5f, 8.0f)
-                curveTo(8.67f, 8.0f, 8.0f, 7.33f, 8.0f, 6.5f)
-                reflectiveCurveTo(8.67f, 5.0f, 9.5f, 5.0f)
-                reflectiveCurveToRelative(1.5f, 0.67f, 1.5f, 1.5f)
-                reflectiveCurveTo(10.33f, 8.0f, 9.5f, 8.0f)
-                close()
-                moveTo(14.5f, 8.0f)
-                curveToRelative(-0.83f, 0.0f, -1.5f, -0.67f, -1.5f, -1.5f)
-                reflectiveCurveTo(13.67f, 5.0f, 14.5f, 5.0f)
-                reflectiveCurveToRelative(1.5f, 0.67f, 1.5f, 1.5f)
-                reflectiveCurveTo(15.33f, 8.0f, 14.5f, 8.0f)
-                close()
-                moveTo(17.5f, 12.0f)
-                curveToRelative(-0.83f, 0.0f, -1.5f, -0.67f, -1.5f, -1.5f)
-                reflectiveCurveTo(16.67f, 9.0f, 17.5f, 9.0f)
-                reflectiveCurveToRelative(1.5f, 0.67f, 1.5f, 1.5f)
-                reflectiveCurveToRelative(-0.67f, 1.5f, -1.5f, 1.5f)
-                close()
-            }
-        }
-    }
-
     val ContentCopy: ImageVector by lazy {
         icon("ContentCopy") {
             filledPath {
@@ -185,24 +120,6 @@ object KupassIcons {
                 lineTo(8.0f, 7.0f)
                 horizontalLineToRelative(11.0f)
                 verticalLineToRelative(14.0f)
-                close()
-            }
-        }
-    }
-
-    val Contrast: ImageVector by lazy {
-        icon("Contrast") {
-            filledPath {
-                moveTo(12.0f, 22.0f)
-                curveToRelative(5.52f, 0.0f, 10.0f, -4.48f, 10.0f, -10.0f)
-                reflectiveCurveTo(17.52f, 2.0f, 12.0f, 2.0f)
-                reflectiveCurveTo(2.0f, 6.48f, 2.0f, 12.0f)
-                reflectiveCurveTo(6.48f, 22.0f, 12.0f, 22.0f)
-                close()
-                moveTo(13.0f, 4.07f)
-                curveToRelative(3.94f, 0.49f, 7.0f, 3.85f, 7.0f, 7.93f)
-                reflectiveCurveToRelative(-3.05f, 7.44f, -7.0f, 7.93f)
-                verticalLineTo(4.07f)
                 close()
             }
         }
@@ -297,39 +214,6 @@ object KupassIcons {
         }
     }
 
-    val Gavel: ImageVector by lazy {
-        icon("Gavel") {
-            filledPath {
-                moveTo(5.25f, 8.069f)
-                lineToRelative(2.83f, -2.827f)
-                lineToRelative(14.134f, 14.15f)
-                lineToRelative(-2.83f, 2.827f)
-                close()
-            }
-            filledPath {
-                moveTo(9.486f, 3.827f)
-                lineToRelative(2.828f, -2.829f)
-                lineToRelative(5.658f, 5.656f)
-                lineToRelative(-2.828f, 2.829f)
-                close()
-            }
-            filledPath {
-                moveTo(0.999f, 12.315f)
-                lineToRelative(2.828f, -2.828f)
-                lineToRelative(5.657f, 5.657f)
-                lineToRelative(-2.828f, 2.828f)
-                close()
-            }
-            filledPath {
-                moveTo(1.0f, 21.0f)
-                horizontalLineToRelative(12.0f)
-                verticalLineToRelative(2.0f)
-                horizontalLineToRelative(-12.0f)
-                close()
-            }
-        }
-    }
-
     val Key: ImageVector by lazy {
         icon("Key") {
             filledPath {
@@ -366,73 +250,6 @@ object KupassIcons {
                 lineToRelative(6.0f, 6.0f)
                 lineToRelative(-6.0f, 6.0f)
                 lineToRelative(-1.41f, -1.41f)
-                close()
-            }
-        }
-    }
-
-    val Language: ImageVector by lazy {
-        icon("Language") {
-            filledPath {
-                moveTo(11.99f, 2.0f)
-                curveTo(6.47f, 2.0f, 2.0f, 6.48f, 2.0f, 12.0f)
-                reflectiveCurveToRelative(4.47f, 10.0f, 9.99f, 10.0f)
-                curveTo(17.52f, 22.0f, 22.0f, 17.52f, 22.0f, 12.0f)
-                reflectiveCurveTo(17.52f, 2.0f, 11.99f, 2.0f)
-                close()
-                moveTo(18.92f, 8.0f)
-                horizontalLineToRelative(-2.95f)
-                curveToRelative(-0.32f, -1.25f, -0.78f, -2.45f, -1.38f, -3.56f)
-                curveToRelative(1.84f, 0.63f, 3.37f, 1.91f, 4.33f, 3.56f)
-                close()
-                moveTo(12.0f, 4.04f)
-                curveToRelative(0.83f, 1.2f, 1.48f, 2.53f, 1.91f, 3.96f)
-                horizontalLineToRelative(-3.82f)
-                curveToRelative(0.43f, -1.43f, 1.08f, -2.76f, 1.91f, -3.96f)
-                close()
-                moveTo(4.26f, 14.0f)
-                curveTo(4.1f, 13.36f, 4.0f, 12.69f, 4.0f, 12.0f)
-                reflectiveCurveToRelative(0.1f, -1.36f, 0.26f, -2.0f)
-                horizontalLineToRelative(3.38f)
-                curveToRelative(-0.08f, 0.66f, -0.14f, 1.32f, -0.14f, 2.0f)
-                curveToRelative(0.0f, 0.68f, 0.06f, 1.34f, 0.14f, 2.0f)
-                lineTo(4.26f, 14.0f)
-                close()
-                moveTo(5.08f, 16.0f)
-                horizontalLineToRelative(2.95f)
-                curveToRelative(0.32f, 1.25f, 0.78f, 2.45f, 1.38f, 3.56f)
-                curveToRelative(-1.84f, -0.63f, -3.37f, -1.9f, -4.33f, -3.56f)
-                close()
-                moveTo(8.03f, 8.0f)
-                lineTo(5.08f, 8.0f)
-                curveToRelative(0.96f, -1.66f, 2.49f, -2.93f, 4.33f, -3.56f)
-                curveTo(8.81f, 5.55f, 8.35f, 6.75f, 8.03f, 8.0f)
-                close()
-                moveTo(12.0f, 19.96f)
-                curveToRelative(-0.83f, -1.2f, -1.48f, -2.53f, -1.91f, -3.96f)
-                horizontalLineToRelative(3.82f)
-                curveToRelative(-0.43f, 1.43f, -1.08f, 2.76f, -1.91f, 3.96f)
-                close()
-                moveTo(14.34f, 14.0f)
-                lineTo(9.66f, 14.0f)
-                curveToRelative(-0.09f, -0.66f, -0.16f, -1.32f, -0.16f, -2.0f)
-                curveToRelative(0.0f, -0.68f, 0.07f, -1.35f, 0.16f, -2.0f)
-                horizontalLineToRelative(4.68f)
-                curveToRelative(0.09f, 0.65f, 0.16f, 1.32f, 0.16f, 2.0f)
-                curveToRelative(0.0f, 0.68f, -0.07f, 1.34f, -0.16f, 2.0f)
-                close()
-                moveTo(14.59f, 19.56f)
-                curveToRelative(0.6f, -1.11f, 1.06f, -2.31f, 1.38f, -3.56f)
-                horizontalLineToRelative(2.95f)
-                curveToRelative(-0.96f, 1.65f, -2.49f, 2.93f, -4.33f, 3.56f)
-                close()
-                moveTo(16.36f, 14.0f)
-                curveToRelative(0.08f, -0.66f, 0.14f, -1.32f, 0.14f, -2.0f)
-                curveToRelative(0.0f, -0.68f, -0.06f, -1.34f, -0.14f, -2.0f)
-                horizontalLineToRelative(3.38f)
-                curveToRelative(0.16f, 0.64f, 0.26f, 1.31f, 0.26f, 2.0f)
-                reflectiveCurveToRelative(-0.1f, 1.36f, -0.26f, 2.0f)
-                horizontalLineToRelative(-3.38f)
                 close()
             }
         }
@@ -530,108 +347,6 @@ object KupassIcons {
                 reflectiveCurveToRelative(0.9f, 2.0f, 2.0f, 2.0f)
                 reflectiveCurveToRelative(2.0f, -0.9f, 2.0f, -2.0f)
                 reflectiveCurveToRelative(-0.9f, -2.0f, -2.0f, -2.0f)
-                close()
-            }
-        }
-    }
-
-    val Password: ImageVector by lazy {
-        icon("Password") {
-            filledPath {
-                moveTo(2.0f, 17.0f)
-                horizontalLineToRelative(20.0f)
-                verticalLineToRelative(2.0f)
-                horizontalLineTo(2.0f)
-                verticalLineTo(17.0f)
-                close()
-                moveTo(3.15f, 12.95f)
-                lineTo(4.0f, 11.47f)
-                lineToRelative(0.85f, 1.48f)
-                lineToRelative(1.3f, -0.75f)
-                lineTo(5.3f, 10.72f)
-                horizontalLineTo(7.0f)
-                verticalLineToRelative(-1.5f)
-                horizontalLineTo(5.3f)
-                lineToRelative(0.85f, -1.47f)
-                lineTo(4.85f, 7.0f)
-                lineTo(4.0f, 8.47f)
-                lineTo(3.15f, 7.0f)
-                lineToRelative(-1.3f, 0.75f)
-                lineTo(2.7f, 9.22f)
-                horizontalLineTo(1.0f)
-                verticalLineToRelative(1.5f)
-                horizontalLineToRelative(1.7f)
-                lineTo(1.85f, 12.2f)
-                lineTo(3.15f, 12.95f)
-                close()
-                moveTo(9.85f, 12.2f)
-                lineToRelative(1.3f, 0.75f)
-                lineTo(12.0f, 11.47f)
-                lineToRelative(0.85f, 1.48f)
-                lineToRelative(1.3f, -0.75f)
-                lineToRelative(-0.85f, -1.48f)
-                horizontalLineTo(15.0f)
-                verticalLineToRelative(-1.5f)
-                horizontalLineToRelative(-1.7f)
-                lineToRelative(0.85f, -1.47f)
-                lineTo(12.85f, 7.0f)
-                lineTo(12.0f, 8.47f)
-                lineTo(11.15f, 7.0f)
-                lineToRelative(-1.3f, 0.75f)
-                lineToRelative(0.85f, 1.47f)
-                horizontalLineTo(9.0f)
-                verticalLineToRelative(1.5f)
-                horizontalLineToRelative(1.7f)
-                lineTo(9.85f, 12.2f)
-                close()
-                moveTo(23.0f, 9.22f)
-                horizontalLineToRelative(-1.7f)
-                lineToRelative(0.85f, -1.47f)
-                lineTo(20.85f, 7.0f)
-                lineTo(20.0f, 8.47f)
-                lineTo(19.15f, 7.0f)
-                lineToRelative(-1.3f, 0.75f)
-                lineToRelative(0.85f, 1.47f)
-                horizontalLineTo(17.0f)
-                verticalLineToRelative(1.5f)
-                horizontalLineToRelative(1.7f)
-                lineToRelative(-0.85f, 1.48f)
-                lineToRelative(1.3f, 0.75f)
-                lineTo(20.0f, 11.47f)
-                lineToRelative(0.85f, 1.48f)
-                lineToRelative(1.3f, -0.75f)
-                lineToRelative(-0.85f, -1.48f)
-                horizontalLineTo(23.0f)
-                verticalLineTo(9.22f)
-                close()
-            }
-        }
-    }
-
-    val Save: ImageVector by lazy {
-        icon("Save") {
-            filledPath {
-                moveTo(17.0f, 3.0f)
-                lineTo(5.0f, 3.0f)
-                curveToRelative(-1.11f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
-                verticalLineToRelative(14.0f)
-                curveToRelative(0.0f, 1.1f, 0.89f, 2.0f, 2.0f, 2.0f)
-                horizontalLineToRelative(14.0f)
-                curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
-                lineTo(21.0f, 7.0f)
-                lineToRelative(-4.0f, -4.0f)
-                close()
-                moveTo(12.0f, 19.0f)
-                curveToRelative(-1.66f, 0.0f, -3.0f, -1.34f, -3.0f, -3.0f)
-                reflectiveCurveToRelative(1.34f, -3.0f, 3.0f, -3.0f)
-                reflectiveCurveToRelative(3.0f, 1.34f, 3.0f, 3.0f)
-                reflectiveCurveToRelative(-1.34f, 3.0f, -3.0f, 3.0f)
-                close()
-                moveTo(15.0f, 9.0f)
-                lineTo(5.0f, 9.0f)
-                lineTo(5.0f, 5.0f)
-                horizontalLineToRelative(10.0f)
-                verticalLineToRelative(4.0f)
                 close()
             }
         }
@@ -828,38 +543,6 @@ object KupassIcons {
                 verticalLineToRelative(2.0f)
                 lineTo(4.0f, 13.0f)
                 verticalLineToRelative(-2.0f)
-                close()
-            }
-        }
-    }
-
-    val SystemUpdate: ImageVector by lazy {
-        icon("SystemUpdate") {
-            filledPath {
-                moveTo(17.0f, 1.01f)
-                lineTo(7.0f, 1.0f)
-                curveToRelative(-1.1f, 0.0f, -2.0f, 0.9f, -2.0f, 2.0f)
-                verticalLineToRelative(18.0f)
-                curveToRelative(0.0f, 1.1f, 0.9f, 2.0f, 2.0f, 2.0f)
-                horizontalLineToRelative(10.0f)
-                curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
-                lineTo(19.0f, 3.0f)
-                curveToRelative(0.0f, -1.1f, -0.9f, -1.99f, -2.0f, -1.99f)
-                close()
-                moveTo(17.0f, 19.0f)
-                lineTo(7.0f, 19.0f)
-                lineTo(7.0f, 5.0f)
-                horizontalLineToRelative(10.0f)
-                verticalLineToRelative(14.0f)
-                close()
-                moveTo(16.0f, 13.0f)
-                horizontalLineToRelative(-3.0f)
-                lineTo(13.0f, 8.0f)
-                horizontalLineToRelative(-2.0f)
-                verticalLineToRelative(5.0f)
-                lineTo(8.0f, 13.0f)
-                lineToRelative(4.0f, 4.0f)
-                lineToRelative(4.0f, -4.0f)
                 close()
             }
         }

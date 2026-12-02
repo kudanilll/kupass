@@ -147,6 +147,7 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.material)
+    implementation(libs.mochi.compose)
     implementation(libs.play.services.oss.licenses)
     implementation(platform(libs.androidx.compose.bom))
     testImplementation(project(":core:testing"))

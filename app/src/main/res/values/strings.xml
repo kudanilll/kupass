@@ -47,7 +47,7 @@
     <string name="settings_category_developer">About</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_theme_title">Theme</string>
-    <string name="settings_dynamic_colors_title">Dynamic Colors</string>
+    <string name="settings_dynamic_colors_title">Dynamic colors</string>
     <string name="settings_dynamic_colors_summary">Use colors from your wallpaper</string>
     <string name="settings_license_title">Open Source</string>
     <string name="settings_license_summary">Third-party app licenses</string>
@@ -93,7 +93,6 @@
     <!-- Every button label is upper case; lint only flags the words Android itself spells "Cancel". -->
     <string name="button_cancel" tools:ignore="ButtonCase">CANCEL</string>
     <string name="button_replace">REPLACE</string>
-    <string name="button_apply">APPLY</string>
     <string name="button_delete">DELETE</string>
     <string name="button_export">EXPORT</string>
     <string name="button_import">IMPORT</string>
@@ -112,10 +111,10 @@
     <!-- Misc -->
     <string name="toast_url_failed">No application found to handle this link</string>
     <string name="settings_category_security">Security</string>
-    <string name="settings_auto_lock_title">Lock session after background</string>
+    <string name="settings_auto_lock_title">Auto-lock</string>
     <string name="auto_lock_immediately">Immediately</string>
-    <string name="settings_exclude_lookalike_title">Exclude lookalike characters</string>
-    <string name="settings_exclude_lookalike_summary">Avoid confusing characters such as 0, O, 1, l, and I in generated passwords</string>
+    <string name="settings_exclude_lookalike_title">Avoid lookalikes</string>
+    <string name="settings_exclude_lookalike_summary">Leaves 0, O, 1, l, and I out of generated passwords</string>
     <string name="settings_autofill">Autofill</string>
     <string name="settings_autofill_service">Autofill service</string>
     <string name="settings_autofill_on">On. Tap to turn off</string>
@@ -125,7 +124,7 @@
     <string name="settings_autofill_off">Off. Tap to choose Kupass</string>
     <string name="settings_offer_save">Offer to save logins</string>
     <string name="settings_offer_save_desc">Ask to save sign-ins Kupass doesn\'t know yet</string>
-    <string name="settings_autofill_chrome_hint">In Chrome, turn on Settings › Autofill services › Autofill using another service.</string>
+    <string name="settings_autofill_browser">Turn on Kupass in %1$s</string>
     <string name="lock_title">Session is locked</string>
     <string name="lock_message">Unlock to view or edit accounts until the session locks after your background timeout. Browsing and creating entries stay available.</string>
     <string name="lock_button_unlock">Unlock</string>

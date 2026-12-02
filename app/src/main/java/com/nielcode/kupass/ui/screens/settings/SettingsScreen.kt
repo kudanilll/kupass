@@ -6,8 +6,11 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -22,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -34,31 +38,30 @@ import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.prefs.PreferenceManager
 import com.nielcode.kupass.security.AppLock
 import com.nielcode.kupass.ui.components.BottomFade
-import com.nielcode.kupass.ui.components.SectionHeader
-import com.nielcode.kupass.ui.components.SectionItem
-import com.nielcode.kupass.ui.components.SingleChoiceDialog
-import com.nielcode.kupass.ui.components.SwitchSectionItem
+import com.nielcode.kupass.ui.components.TopFade
 import com.nielcode.kupass.ui.components.pageVerticalScroll
-import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.screens.pagerPageInsets
 import com.nielcode.kupass.ui.theme.AppearanceSettings
 import com.nielcode.kupass.ui.theme.Typography
 import com.nielcode.kupass.ui.theme.kupassDarkColorScheme
 import com.nielcode.kupass.ui.theme.kupassLightColorScheme
+import com.nielcode.kupass.ui.theme.kupassMochiTextStyles
+import com.nielcode.kupass.ui.theme.toMochi
 import com.nielcode.kupass.update.CheckResult
 import com.nielcode.kupass.utils.AppConfig
 import com.nielcode.kupass.utils.openUrl
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
+import ui.feice.mochi.theme.MochiTheme
 
 private const val SECONDS_PER_MINUTE = 60
 
-private enum class SettingsDialog {
-    Language,
-    AutoLock,
-    Theme,
-}
-
-/** App settings: language, security, autofill, appearance, and about. */
+/**
+ * App settings: language, security, autofill, appearance, and about.
+ *
+ * Spike (UX-21): drawn with mochi-compose list components in the Kupass palette, to judge the
+ * library before moving other screens.
+ */
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -67,62 +70,58 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val settings = rememberSettingsController(context)
-    var openDialog by remember { mutableStateOf<SettingsDialog?>(null) }
 
     Scaffold(modifier = modifier.fillMaxSize(), contentWindowInsets = pagerPageInsets()) {
         innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            Column(
+        val textStyles = remember { kupassMochiTextStyles() }
+        val layoutDirection = LocalLayoutDirection.current
+        val statusBar = innerPadding.calculateTopPadding()
+        // Kupass sets the system bars itself; Mochi only draws this page.
+        MochiTheme(
+            colors = MaterialTheme.colorScheme.toMochi(),
+            textStyles = textStyles,
+            systemBarAppearance = false,
+        ) {
+            Box(
                 modifier =
                     Modifier.fillMaxSize()
-                        .pageVerticalScroll()
-                        // Inside the scroll: the last item can scroll above the floating
-                        // navigation.
                         .padding(
-                            top = 16.dp,
-                            bottom = 16.dp + contentPadding.calculateBottomPadding(),
+                            start = innerPadding.calculateStartPadding(layoutDirection),
+                            end = innerPadding.calculateEndPadding(layoutDirection),
                         )
             ) {
-                GeneralSection(
-                    languageIndex = settings.language,
-                    onLanguageClick = { openDialog = SettingsDialog.Language },
-                )
-                SecuritySection(
-                    autoLockSeconds = settings.autoLockSeconds,
-                    onAutoLockClick = { openDialog = SettingsDialog.AutoLock },
-                    excludeLookalike = settings.excludeLookalike,
-                    onExcludeLookalikeChange = settings::selectExcludeLookalike,
-                )
-                AutofillSection(
-                    onAllowBackground = onAllowBackground,
-                    offerToSave = settings.offerToSaveLogins,
-                    onOfferToSaveChange = settings::selectOfferToSaveLogins,
-                )
-                AppearanceSection(
-                    themeIndex = settings.theme,
-                    dynamicColor = settings.dynamicColor,
-                    onThemeClick = { openDialog = SettingsDialog.Theme },
-                    onDynamicColorChange = settings::selectDynamicColor,
-                )
-                AboutSection(
-                    settings = settings,
-                    onOpen = { launch ->
-                        // Use the launching activity's bounded allowance for external screens.
-                        onAllowBackground()
-                        launch(context)
-                    },
-                )
+                Column(
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .pageVerticalScroll()
+                            // Inside the scroll: the content can scroll under the status bar at
+                            // the top and above the floating navigation at the bottom.
+                            .padding(
+                                top = statusBar + 16.dp,
+                                bottom = 16.dp + contentPadding.calculateBottomPadding(),
+                            )
+                ) {
+                    GeneralSection(settings)
+                    SecuritySection(settings)
+                    AutofillSection(
+                        onAllowBackground = onAllowBackground,
+                        offerToSave = settings.offerToSaveLogins,
+                        onOfferToSaveChange = settings::selectOfferToSaveLogins,
+                    )
+                    AppearanceSection(settings)
+                    AboutSection(
+                        settings = settings,
+                        onOpen = { launch ->
+                            // Use the launching activity's bounded allowance for external screens.
+                            onAllowBackground()
+                            launch(context)
+                        },
+                    )
+                }
+                TopFade(statusBar = statusBar, modifier = Modifier.align(Alignment.TopCenter))
+                BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
             }
-            BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
         }
-    }
-
-    openDialog?.let { dialog ->
-        SettingsDialogHost(
-            dialog = dialog,
-            settings = settings,
-            onDismiss = { openDialog = null },
-        )
     }
 }
 
@@ -230,77 +229,55 @@ internal class SettingsController(
 }
 
 @Composable
-private fun GeneralSection(
-    languageIndex: Int,
-    onLanguageClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val languages = stringArrayResource(R.array.language_list)
-    Column(modifier = modifier) {
-        SectionHeader(title = stringResource(R.string.settings))
-        SectionItem(
-            icon = KupassIcons.Language,
+private fun GeneralSection(settings: SettingsController) {
+    SettingsSection(title = stringResource(R.string.settings)) {
+        SettingsPickerRow(
             title = stringResource(R.string.settings_language_title),
-            subtitle = languages.getOrNull(languageIndex) ?: stringResource(R.string.lang_en),
-            onClick = onLanguageClick,
+            options = stringArrayResource(R.array.language_list).toList().toImmutableList(),
+            selectedIndex = settings.language,
+            onSelect = settings::selectLanguage,
         )
     }
 }
 
 @Composable
-private fun SecuritySection(
-    autoLockSeconds: Int,
-    onAutoLockClick: () -> Unit,
-    excludeLookalike: Boolean,
-    onExcludeLookalikeChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        SectionHeader(title = stringResource(R.string.settings_category_security))
-        SectionItem(
-            icon = KupassIcons.Lock,
+private fun SecuritySection(settings: SettingsController) {
+    val options = AppLock.TIMEOUT_OPTIONS_SECONDS
+    SettingsSection(title = stringResource(R.string.settings_category_security)) {
+        SettingsPickerRow(
             title = stringResource(R.string.settings_auto_lock_title),
-            subtitle = autoLockLabel(autoLockSeconds),
-            onClick = onAutoLockClick,
+            options = options.map { autoLockLabel(it) }.toImmutableList(),
+            selectedIndex = options.indexOf(settings.autoLockSeconds).coerceAtLeast(0),
+            onSelect = { settings.selectAutoLockSeconds(options[it]) },
         )
-        SwitchSectionItem(
-            icon = KupassIcons.Password,
+        SwitchRow(
             title = stringResource(R.string.settings_exclude_lookalike_title),
             subtitle = stringResource(R.string.settings_exclude_lookalike_summary),
-            checked = excludeLookalike,
-            onCheckedChange = onExcludeLookalikeChange,
+            checked = settings.excludeLookalike,
+            onCheckedChange = settings::selectExcludeLookalike,
         )
     }
 }
 
 @Composable
-private fun AppearanceSection(
-    themeIndex: Int,
-    dynamicColor: Boolean,
-    onThemeClick: () -> Unit,
-    onDynamicColorChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val themes = stringArrayResource(R.array.theme_list)
+private fun AppearanceSection(settings: SettingsController) {
     val dynamicColorSupported = DynamicColors.isDynamicColorAvailable()
-    Column(modifier = modifier) {
-        SectionHeader(title = stringResource(R.string.settings_category_appearance))
-        SectionItem(
-            icon = KupassIcons.Contrast,
+    SettingsSection(title = stringResource(R.string.settings_category_appearance)) {
+        SettingsPickerRow(
             title = stringResource(R.string.settings_theme_title),
-            subtitle = themes.getOrNull(themeIndex) ?: stringResource(R.string.theme_default),
-            onClick = onThemeClick,
+            options = stringArrayResource(R.array.theme_list).toList().toImmutableList(),
+            selectedIndex = settings.theme,
+            onSelect = settings::selectTheme,
         )
-        SwitchSectionItem(
-            icon = KupassIcons.ColorLens,
+        SwitchRow(
             title = stringResource(R.string.settings_dynamic_colors_title),
             subtitle =
                 stringResource(
                     if (dynamicColorSupported) R.string.settings_dynamic_colors_summary
                     else R.string.not_supported
                 ),
-            checked = dynamicColorSupported && dynamicColor,
-            onCheckedChange = onDynamicColorChange,
+            checked = dynamicColorSupported && settings.dynamicColor,
+            onCheckedChange = settings::selectDynamicColor,
             enabled = dynamicColorSupported,
         )
     }
@@ -308,19 +285,14 @@ private fun AppearanceSection(
 
 /** @param onOpen starts an external screen; receives the launch action to run. */
 @Composable
-private fun AboutSection(
-    settings: SettingsController,
-    onOpen: ((Context) -> Unit) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun AboutSection(settings: SettingsController, onOpen: ((Context) -> Unit) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    Column(modifier = modifier) {
-        SectionHeader(title = stringResource(R.string.settings_category_developer))
-        SectionItem(
-            icon = KupassIcons.Gavel,
+    SettingsSection(title = stringResource(R.string.settings_category_developer)) {
+        SettingsRow(
             title = stringResource(R.string.settings_license_title),
             subtitle = stringResource(R.string.settings_license_summary),
+            chevron = true,
             onClick = {
                 onOpen {
                     OssLicensesMenuActivity.setTheme(
@@ -332,14 +304,14 @@ private fun AboutSection(
                 }
             },
         )
-        SectionItem(
-            icon = KupassIcons.SystemUpdate,
+        SettingsRow(
             title = stringResource(R.string.settings_check_updates),
             subtitle =
                 stringResource(
                     if (settings.checkingForUpdates) R.string.settings_check_updates_checking
                     else R.string.settings_check_updates_summary
                 ),
+            loading = settings.checkingForUpdates,
             onClick = {
                 scope.launch {
                     settings.checkForUpdates()?.let {
@@ -348,57 +320,12 @@ private fun AboutSection(
                 }
             },
         )
-        SectionItem(
-            icon = KupassIcons.Code,
+        SettingsRow(
             title = stringResource(R.string.app_name),
             subtitle = "${installedVersionLabel()} - ${BuildConfig.BUILD_TYPE}",
+            chevron = true,
             onClick = { onOpen { openUrl(it, BuildConfig.WEBSITE_URL) } },
         )
-    }
-}
-
-@Composable
-private fun SettingsDialogHost(
-    dialog: SettingsDialog,
-    settings: SettingsController,
-    onDismiss: () -> Unit,
-) {
-    when (dialog) {
-        SettingsDialog.Language ->
-            SingleChoiceDialog(
-                title = stringResource(R.string.settings_language_title),
-                options = stringArrayResource(R.array.language_list).toList(),
-                selectedIndex = settings.language,
-                onDismiss = onDismiss,
-                onConfirm = {
-                    settings.selectLanguage(it)
-                    onDismiss()
-                },
-            )
-        SettingsDialog.AutoLock ->
-            SingleChoiceDialog(
-                title = stringResource(R.string.settings_auto_lock_title),
-                options = AppLock.TIMEOUT_OPTIONS_SECONDS.map { autoLockLabel(it) },
-                selectedIndex =
-                    AppLock.TIMEOUT_OPTIONS_SECONDS.indexOf(settings.autoLockSeconds)
-                        .coerceAtLeast(0),
-                onDismiss = onDismiss,
-                onConfirm = {
-                    settings.selectAutoLockSeconds(AppLock.TIMEOUT_OPTIONS_SECONDS[it])
-                    onDismiss()
-                },
-            )
-        SettingsDialog.Theme ->
-            SingleChoiceDialog(
-                title = stringResource(R.string.settings_theme_title),
-                options = stringArrayResource(R.array.theme_list).toList(),
-                selectedIndex = settings.theme,
-                onDismiss = onDismiss,
-                onConfirm = {
-                    settings.selectTheme(it)
-                    onDismiss()
-                },
-            )
     }
 }
 
