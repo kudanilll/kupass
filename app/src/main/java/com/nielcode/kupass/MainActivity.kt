@@ -6,12 +6,17 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.ViewGroup
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
@@ -22,6 +27,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.nielcode.kupass.security.EntryAuthenticationViewModel
 import com.nielcode.kupass.security.kupassAuthenticators
 import com.nielcode.kupass.ui.components.UpdateDialog
+import com.nielcode.kupass.ui.components.mochiOverlayOpen
 import com.nielcode.kupass.ui.screens.MainAppScreen
 import com.nielcode.kupass.ui.theme.KupassTheme
 import com.nielcode.kupass.update.UpdateInstaller
@@ -55,17 +61,27 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
+        val mochiOverlayOpen = (window.decorView as ViewGroup).mochiOverlayOpen()
         setContent {
             val authState by authentication.state.collectAsStateWithLifecycle()
             val update by updates.state.collectAsStateWithLifecycle()
             // Settings switches it, and the open screens recolor without a restart.
             val dynamicColor by (application as App).container.dynamicColor
             KupassTheme(dynamicColor = dynamicColor) {
-                MainAppScreen(
-                    authentication = authentication,
-                    authState = authState,
-                    onOpenSecuritySettings = ::openSecuritySettings,
-                )
+                // A Mochi overlay shares this window: hide the page behind it from TalkBack.
+                Box(
+                    Modifier.fillMaxSize()
+                        .then(
+                            if (mochiOverlayOpen.value) Modifier.clearAndSetSemantics {}
+                            else Modifier
+                        )
+                ) {
+                    MainAppScreen(
+                        authentication = authentication,
+                        authState = authState,
+                        onOpenSecuritySettings = ::openSecuritySettings,
+                    )
+                }
                 UpdateDialog(
                     state = update,
                     onDownload = updates::download,
