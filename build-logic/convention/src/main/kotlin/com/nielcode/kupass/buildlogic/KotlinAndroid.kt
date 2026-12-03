@@ -22,6 +22,8 @@ internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
     extension.testOptions.unitTests.isIncludeAndroidResources = true
     // Robolectric's SDK 37 runtime reaches into java.io.FileDescriptor via jdk.internal.access.
     tasks.withType<Test>().configureEach {
+        // Mochi screens in Robolectric outgrew Gradle's 512 MB test heap (OutOfMemoryError).
+        maxHeapSize = "1g"
         jvmArgs(
             "--add-opens=java.base/java.io=ALL-UNNAMED",
             "--add-exports=java.base/jdk.internal.access=ALL-UNNAMED",

@@ -5,6 +5,7 @@
 ## 1) Test Stack and Commands
 
 - Primary framework: JUnit 4.13.2 + Robolectric 4.17 (`@RunWith(RobolectricTestRunner::class)`).
+- Test JVM heap: 1 GB, set for every module in `build-logic/.../KotlinAndroid.kt`. Gradle's 512 MB default ran out of memory once the screens used Mochi, and one `OutOfMemoryError` fails the rest of the module's tests with `NoClassDefFoundError`.
 - Assertions: `org.junit.Assert` (`assertEquals`, `assertTrue`). No mocking library.
 - Instrumented: AndroidX Test JUnit 1.3.0, Espresso 3.7.0, `compose-ui-test-junit4` (dependencies exist, no real tests yet).
 
