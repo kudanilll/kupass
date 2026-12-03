@@ -1,69 +1,51 @@
 package com.nielcode.kupass.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
 import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.theme.KupassTheme
+import kotlinx.collections.immutable.toImmutableList
+import ui.feice.mochi.basic.MochiButtonStyle
+import ui.feice.mochi.basic.MochiIconButton
+import ui.feice.mochi.basic.MochiTabBar
+import ui.feice.mochi.basic.MochiTabItem
+import ui.feice.mochi.theme.LocalContentColor
+import ui.feice.mochi.theme.MochiTheme
 
 /** Spring used by every bottom navigation animation, so they feel consistent and interruptible. */
 internal fun <T> navSpring() =
     spring<T>(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
 
-/** Height the floating navigation occupies (FAB plus vertical padding); pages pad by this. */
+/** Height the floating navigation occupies (tab bar plus vertical padding); pages pad by this. */
 val BottomNavHeight = 80.dp
 
-private val NavShadow =
-    Shadow(
-        radius = 8.dp,
-        spread = 1.dp,
-        color = Color.Black.copy(alpha = 0.18f),
-        offset = DpOffset.Zero,
-    )
-private val PillToAddSpacing = 12.dp
+/** The same height as Mochi's tab bar, so the two sit level. */
+private val AddButtonSize = 64.dp
 
-/** Floating pill navigation with an "add" button that only shows on the Home tab. */
+/** Mochi's floating tab bar, with an "add" button that only shows on the Home tab. */
 @Composable
 fun BottomNav(
     currentTab: MainTab,
@@ -71,66 +53,45 @@ fun BottomNav(
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val addVisible = currentTab == MainTab.Home
-
+    val tabs =
+        MainTab.entries
+            .map { tab ->
+                MochiTabItem(
+                    label = stringResource(tab.title),
+                    icon = { tint -> Icon(tab.icon, contentDescription = null, tint = tint) },
+                )
+            }
+            .toImmutableList()
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
-        horizontalArrangement =
-            Arrangement.spacedBy(PillToAddSpacing, Alignment.CenterHorizontally),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TabPill(
-            currentTab = currentTab,
-            onTabClick = onTabClick,
+        MochiTabBar(
+            selectedIndex = currentTab.ordinal,
+            onSelect = { onTabClick(MainTab.entries[it]) },
+            items = tabs,
+            modifier = Modifier.weight(1f, fill = false),
+            // MainPager already lifts the bar above the navigation bar.
+            windowInsets = WindowInsets(0),
+            // Mochi's glass needs a recorded backdrop of the page; the solid bar needs none.
+            material = null,
         )
         AnimatedVisibility(
-            visible = addVisible,
+            visible = currentTab == MainTab.Home,
             enter = scaleIn(navSpring()) + fadeIn(navSpring()),
             exit = scaleOut(navSpring()) + fadeOut(navSpring()),
         ) {
-            FloatingActionButton(
+            MochiIconButton(
                 onClick = onAddClick,
-                shape = RoundedCornerShape(18.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.dropShadow(RoundedCornerShape(18.dp), NavShadow),
-                elevation =
-                    FloatingActionButtonDefaults.elevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        focusedElevation = 0.dp,
-                        hoveredElevation = 0.dp,
-                    ),
+                modifier = Modifier.mergeButtonLabel(),
+                style = MochiButtonStyle.Filled,
+                size = AddButtonSize,
             ) {
-                Icon(KupassIcons.Add, contentDescription = stringResource(R.string.fab_open))
-            }
-        }
-    }
-}
-
-@Composable
-private fun TabPill(
-    currentTab: MainTab,
-    onTabClick: (MainTab) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier.dropShadow(CircleShape, NavShadow),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shadowElevation = 0.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(6.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MainTab.entries.forEach { tab ->
-                NavItem(
-                    title = stringResource(tab.title),
-                    icon = tab.icon,
-                    selected = tab == currentTab,
-                    onClick = { onTabClick(tab) },
+                Icon(
+                    KupassIcons.Add,
+                    contentDescription = stringResource(R.string.fab_open),
+                    tint = LocalContentColor.current,
                 )
             }
         }
@@ -140,7 +101,7 @@ private fun TabPill(
 /** Shared scrim for content scrolling behind the floating navigation. */
 @Composable
 fun BottomFade(modifier: Modifier = Modifier) {
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MochiTheme.colorScheme.surface
     Box(
         modifier =
             modifier
@@ -154,59 +115,6 @@ fun BottomFade(modifier: Modifier = Modifier) {
                     )
                 )
     )
-}
-
-@Composable
-private fun NavItem(
-    title: String,
-    icon: ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val background by
-        animateColorAsState(
-            targetValue = if (selected) colors.secondaryContainer else Color.Transparent,
-            animationSpec = navSpring(),
-            label = "nav_item_background",
-        )
-    val content by
-        animateColorAsState(
-            targetValue = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            animationSpec = navSpring(),
-            label = "nav_item_content",
-        )
-
-    Row(
-        modifier =
-            modifier
-                .clip(CircleShape)
-                .background(background)
-                .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = title,
-            modifier = Modifier.size(24.dp),
-            tint = content,
-        )
-        AnimatedVisibility(
-            visible = selected,
-            enter = expandHorizontally(navSpring()) + fadeIn(navSpring()),
-            exit = shrinkHorizontally(navSpring()) + fadeOut(navSpring()),
-        ) {
-            Text(
-                text = title,
-                color = content,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
-    }
 }
 
 @Preview

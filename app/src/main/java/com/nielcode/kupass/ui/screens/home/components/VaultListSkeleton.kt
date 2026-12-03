@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,14 +27,17 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
+import ui.feice.mochi.list.MochiListDefaults
+import ui.feice.mochi.shape.MochiRoundedRectangle
+import ui.feice.mochi.theme.MochiTheme
 
 /** Title and subtitle widths per placeholder row, so the rows don't look identical. */
 private val RowWidths =
     listOf(0.55f to 0.35f, 0.4f to 0.5f, 0.65f to 0.3f, 0.5f to 0.45f, 0.6f to 0.4f, 0.45f to 0.55f)
 
 /**
- * Placeholder rows shaped like [PasswordListItem], shown while the vault is read. Screen readers
- * hear one "loading" label instead of empty rows.
+ * Placeholder rows shaped like [PasswordListItem] in its Mochi card, shown while the vault is read.
+ * Screen readers hear one "loading" label instead of empty rows.
  */
 @Composable
 fun VaultListSkeleton(modifier: Modifier = Modifier) {
@@ -48,11 +50,13 @@ fun VaultListSkeleton(modifier: Modifier = Modifier) {
                 animationSpec = infiniteRepeatable(tween(durationMillis = 800), RepeatMode.Reverse),
                 label = "pulse",
             )
-    val color = MaterialTheme.colorScheme.surfaceContainerHighest
+    val color = MochiTheme.colorScheme.surfaceContainerHighest
+    val card = MochiListDefaults.colors().container
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .background(card, MochiRoundedRectangle(MochiListDefaults.SectionCorner))
                 .clearAndSetSemantics { contentDescription = description }
                 // Read in the draw phase only: the pulse never recomposes the rows.
                 .graphicsLayer { alpha = pulse }
@@ -64,10 +68,10 @@ fun VaultListSkeleton(modifier: Modifier = Modifier) {
 @Composable
 private fun SkeletonRow(titleWidth: Float, subtitleWidth: Float, color: Color) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).padding(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).background(color, CircleShape))
+        Box(Modifier.size(40.dp).background(color, CircleShape))
         Column(
             modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

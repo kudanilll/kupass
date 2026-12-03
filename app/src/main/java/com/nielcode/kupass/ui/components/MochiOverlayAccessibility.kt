@@ -4,7 +4,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.core.view.children
+
+/**
+ * Mochi's buttons keep their label on a child node. Merging gives TalkBack and tests one button
+ * node with its label and enabled state.
+ */
+internal fun Modifier.mergeButtonLabel(): Modifier = semantics(mergeDescendants = true) {}
 
 // shortcut: Mochi's private overlay class, matched by name; MochiOverlayAccessibilityTest fails if
 // a Mochi update renames it, and then TalkBack can reach the page behind its overlays again.

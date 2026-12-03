@@ -2,6 +2,7 @@ package com.nielcode.kupass.ui.screens.detail
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,19 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -36,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,13 +34,24 @@ import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.db.PasswordEntity
 import com.nielcode.kupass.security.SecureClipboard
 import com.nielcode.kupass.ui.components.DeletePasswordDialog
+import com.nielcode.kupass.ui.components.KupassTitleBar
 import com.nielcode.kupass.ui.components.PasswordVisibilityToggle
 import com.nielcode.kupass.ui.components.VaultFieldShape
+import com.nielcode.kupass.ui.components.mergeButtonLabel
 import com.nielcode.kupass.ui.components.pageVerticalScroll
 import com.nielcode.kupass.ui.icons.KupassIcons
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.collections.immutable.persistentListOf
+import ui.feice.mochi.basic.MochiBarIconDropdown
+import ui.feice.mochi.basic.MochiButtonStyle
+import ui.feice.mochi.basic.MochiIconButton
+import ui.feice.mochi.basic.MochiItem
+import ui.feice.mochi.basic.MochiTextFieldDefaults
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.theme.LocalContentColor
+import ui.feice.mochi.theme.MochiTheme
 
 private const val MASKED_PASSWORD = "••••••••"
 private const val FIELD_MAX_LINES = 3
@@ -105,10 +105,15 @@ fun PasswordDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            DetailTopBar(
+            KupassTitleBar(
+                title = stringResource(R.string.password_detail),
                 onBack = onNavigateBack,
-                onEdit = { current?.let { onNavigateToEdit(it.id) } },
-                onDelete = { showDeleteDialog = true },
+                actions = {
+                    DetailOverflowMenu(
+                        onEdit = { current?.let { onNavigateToEdit(it.id) } },
+                        onDelete = { showDeleteDialog = true },
+                    )
+                },
             )
         },
     ) { innerPadding ->
@@ -116,26 +121,6 @@ fun PasswordDetailScreen(
             DetailContent(password = current, modifier = Modifier.padding(innerPadding))
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DetailTopBar(
-    onBack: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    CenterAlignedTopAppBar(
-        modifier = modifier,
-        title = { Text(stringResource(R.string.password_detail), fontWeight = FontWeight.Bold) },
-        navigationIcon = {
-            FilledTonalIconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
-                Icon(KupassIcons.ArrowBack, contentDescription = null)
-            }
-        },
-        actions = { DetailOverflowMenu(onEdit = onEdit, onDelete = onDelete) },
-    )
 }
 
 /** Single "more" button holding the entry's actions: edit and (destructive) delete. */
@@ -146,43 +131,33 @@ private fun DetailOverflowMenu(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(modifier = modifier.padding(end = 8.dp)) {
-        IconButton(onClick = { expanded = true }) {
-            Icon(KupassIcons.MoreVert, contentDescription = stringResource(R.string.more_options))
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(16.dp),
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_edit)) },
-                leadingIcon = { Icon(KupassIcons.Edit, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onEdit()
-                },
-            )
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(R.string.menu_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        KupassIcons.Delete,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                },
-                onClick = {
-                    expanded = false
-                    onDelete()
-                },
-            )
-        }
+    val items =
+        persistentListOf(
+            MochiItem(
+                stringResource(R.string.menu_edit),
+                icon = { Icon(KupassIcons.Edit, null, tint = it) },
+            ),
+            MochiItem(
+                stringResource(R.string.menu_delete),
+                destructive = true,
+                icon = { Icon(KupassIcons.Delete, null, tint = it) },
+            ),
+        )
+    MochiBarIconDropdown(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        items = items,
+        onItemClick = { index ->
+            expanded = false
+            if (index == 0) onEdit() else onDelete()
+        },
+        modifier = modifier,
+    ) {
+        Icon(
+            KupassIcons.MoreVert,
+            contentDescription = stringResource(R.string.more_options),
+            tint = LocalContentColor.current,
+        )
     }
 }
 
@@ -261,8 +236,8 @@ private fun Timestamp(labelRes: Int, epochMillis: Long, modifier: Modifier = Mod
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
     Text(
         text = "${stringResource(labelRes)}: ${dateFormat.format(Date(epochMillis))}",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MochiTheme.textStyles.footnote,
+        color = MochiTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
 }
@@ -276,40 +251,43 @@ private fun DetailField(
     modifier: Modifier = Modifier,
     trailingAction: (@Composable () -> Unit)? = null,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = VaultFieldShape,
-        colors =
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    val styles = MochiTheme.textStyles
+    val colors = MochiTheme.colorScheme
+    // The same card as VaultTextField, so the editor looks like this page made editable.
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(MochiTextFieldDefaults.colors().container, VaultFieldShape)
     ) {
         Column(
             modifier =
                 Modifier.fillMaxWidth()
-                    .padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)
+                    .padding(start = 16.dp, top = 10.dp, end = 4.dp, bottom = 4.dp)
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Text(text = label, style = styles.footnote, color = colors.primary)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = styles.body,
+                    color = colors.onSurface,
                     modifier = Modifier.weight(1f),
                     maxLines = FIELD_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
                 trailingAction?.invoke()
-                IconButton(onClick = onCopy) {
+                MochiIconButton(
+                    onClick = onCopy,
+                    modifier = Modifier.mergeButtonLabel(),
+                    style = MochiButtonStyle.Text,
+                ) {
                     Icon(
                         KupassIcons.ContentCopy,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        contentDescription = stringResource(R.string.copy_value, label),
+                        tint = MochiTextFieldDefaults.colors().icon,
                     )
                 }
             }

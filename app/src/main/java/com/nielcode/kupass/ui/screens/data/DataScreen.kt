@@ -4,20 +4,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
-import com.nielcode.kupass.ui.components.SectionHeader
-import com.nielcode.kupass.ui.components.SectionItem
+import com.nielcode.kupass.ui.components.ListRow
+import com.nielcode.kupass.ui.components.ListSection
 import com.nielcode.kupass.ui.components.pageVerticalScroll
 import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.screens.pagerPageInsets
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
     onExportClick: () -> Unit,
@@ -34,20 +32,22 @@ fun DataScreen(
                     .pageVerticalScroll()
                     .padding(top = 16.dp, bottom = 16.dp + contentPadding.calculateBottomPadding())
         ) {
-            SectionHeader(title = stringResource(R.string.data_export_import_title))
-            SectionItem(
-                icon = KupassIcons.FileUpload,
-                title = stringResource(R.string.nav_export),
-                subtitle = stringResource(R.string.data_export_subtitle),
-                onClick = onExportClick,
-            )
-
-            SectionItem(
-                icon = KupassIcons.FileDownload,
-                title = stringResource(R.string.nav_import),
-                subtitle = stringResource(R.string.data_import_subtitle),
-                onClick = onImportClick,
-            )
+            ListSection(title = stringResource(R.string.data_export_import_title)) {
+                ListRow(
+                    icon = KupassIcons.FileUpload,
+                    title = stringResource(R.string.nav_export),
+                    subtitle = stringResource(R.string.data_export_subtitle),
+                    chevron = true,
+                    onClick = onExportClick,
+                )
+                ListRow(
+                    icon = KupassIcons.FileDownload,
+                    title = stringResource(R.string.nav_import),
+                    subtitle = stringResource(R.string.data_import_subtitle),
+                    chevron = true,
+                    onClick = onImportClick,
+                )
+            }
         }
     }
 }

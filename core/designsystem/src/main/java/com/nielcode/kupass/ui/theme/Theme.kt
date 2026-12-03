@@ -10,7 +10,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import ui.feice.mochi.theme.MochiTheme
 
 private val lightScheme =
     lightColorScheme(
@@ -116,5 +118,14 @@ fun KupassTheme(
         if (darkTheme) kupassDarkColorScheme(context, dynamicColor)
         else kupassLightColorScheme(context, dynamicColor)
 
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = Typography) {
+        val textStyles = remember { kupassMochiTextStyles() }
+        // Kupass sets the system bars itself; Mochi only draws the components.
+        MochiTheme(
+            colors = colorScheme.toMochi(),
+            textStyles = textStyles,
+            systemBarAppearance = false,
+            content = content,
+        )
+    }
 }

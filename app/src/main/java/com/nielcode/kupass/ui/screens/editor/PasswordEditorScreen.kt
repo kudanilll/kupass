@@ -13,15 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -35,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -47,12 +39,23 @@ import com.nielcode.kupass.App
 import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.db.PasswordEntity
 import com.nielcode.kupass.security.PasswordGenerator
+import com.nielcode.kupass.ui.components.KupassTitleBar
 import com.nielcode.kupass.ui.components.PasswordVisibilityToggle
 import com.nielcode.kupass.ui.components.SecretKeyboardOptions
-import com.nielcode.kupass.ui.components.VaultFieldShape
+import com.nielcode.kupass.ui.components.VaultFieldCorner
 import com.nielcode.kupass.ui.components.VaultTextField
+import com.nielcode.kupass.ui.components.mergeButtonLabel
 import com.nielcode.kupass.ui.components.pageVerticalScroll
 import com.nielcode.kupass.ui.icons.KupassIcons
+import kotlinx.collections.immutable.persistentListOf
+import ui.feice.mochi.basic.MochiBarIconButton
+import ui.feice.mochi.basic.MochiDialog
+import ui.feice.mochi.basic.MochiDialogAction
+import ui.feice.mochi.basic.MochiDialogActionRole
+import ui.feice.mochi.basic.MochiIconButton
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.theme.LocalContentColor
+import ui.feice.mochi.theme.MochiTheme
 
 private const val URL_PLACEHOLDER = "https://..."
 
@@ -131,6 +134,8 @@ fun PasswordEditorScreen(
             Text(
                 text = stringResource(R.string.editor_load_failed),
                 modifier = Modifier.padding(innerPadding).padding(20.dp),
+                style = MochiTheme.textStyles.body,
+                color = MochiTheme.colorScheme.onSurface,
             )
         } else {
             EditorForm(
@@ -176,10 +181,17 @@ private class EditorFormState {
     var url by mutableStateOf("")
     var notes by mutableStateOf("")
     var passwordVisible by mutableStateOf(false)
+    var confirmReplace by mutableStateOf(false)
     private var prefilled = false
 
     val isValid: Boolean
         get() = siteName.isNotBlank() && password.isNotEmpty()
+
+    /** Fills a new password and shows it, so the user sees what was generated. */
+    fun generatePassword(excludeLookalike: Boolean) {
+        password = PasswordGenerator.generate(excludeLookalike = excludeLookalike)
+        passwordVisible = true
+    }
 
     /** Copies [entry] into the form once, so later reloads never overwrite the user's edits. */
     fun prefillOnce(entry: PasswordEntity) {
@@ -193,7 +205,6 @@ private class EditorFormState {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorTopBar(
     isEditMode: Boolean,
@@ -202,29 +213,24 @@ private fun EditorTopBar(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    CenterAlignedTopAppBar(
+    KupassTitleBar(
+        title =
+            stringResource(
+                if (isEditMode) R.string.edit_password else R.string.create_new_password
+            ),
+        onBack = onBack,
         modifier = modifier,
-        title = {
-            Text(
-                text =
-                    stringResource(
-                        if (isEditMode) R.string.edit_password else R.string.create_new_password
-                    ),
-                fontWeight = FontWeight.Bold,
-            )
-        },
-        navigationIcon = {
-            FilledTonalIconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp)) {
-                Icon(KupassIcons.ArrowBack, contentDescription = null)
-            }
-        },
         actions = {
-            FilledIconButton(
+            MochiBarIconButton(
                 onClick = onSave,
+                modifier = Modifier.mergeButtonLabel(),
                 enabled = saveEnabled,
-                modifier = Modifier.padding(end = 8.dp),
             ) {
-                Icon(KupassIcons.Check, contentDescription = stringResource(R.string.button_save))
+                Icon(
+                    KupassIcons.Check,
+                    contentDescription = stringResource(R.string.button_save),
+                    tint = LocalContentColor.current,
+                )
             }
         },
     )
@@ -272,6 +278,12 @@ private fun EditorForm(
             label = stringResource(R.string.note_hint),
             singleLine = false,
         )
+        // Mochi shows the dialog in a view of its own; it adds nothing to this column.
+        ReplacePasswordConfirmDialog(
+            visible = form.confirmReplace,
+            onDismiss = { form.confirmReplace = false },
+            onConfirm = { form.generatePassword(excludeLookalike) },
+        )
     }
 }
 
@@ -281,8 +293,6 @@ private fun PasswordFieldRow(
     excludeLookalike: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    var showReplaceConfirmDialog by remember { mutableStateOf(false) }
-
     Row(
         modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -304,57 +314,50 @@ private fun PasswordFieldRow(
                 )
             },
         )
-        FilledTonalIconButton(
+        MochiIconButton(
             onClick = {
-                if (form.password.isBlank()) {
-                    form.password = PasswordGenerator.generate(excludeLookalike = excludeLookalike)
-                    form.passwordVisible = true
-                } else {
-                    showReplaceConfirmDialog = true
-                }
+                if (form.password.isBlank()) form.generatePassword(excludeLookalike)
+                else form.confirmReplace = true
             },
-            modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-            shape = VaultFieldShape,
+            // Square and as tall as the password card beside it.
+            modifier = Modifier.fillMaxHeight().aspectRatio(1f).mergeButtonLabel(),
+            cornerRadius = VaultFieldCorner,
         ) {
             Icon(
                 imageVector = KupassIcons.Shuffle,
                 contentDescription = stringResource(R.string.generate_password),
+                tint = LocalContentColor.current,
             )
         }
     }
-
-    if (showReplaceConfirmDialog) {
-        ReplacePasswordConfirmDialog(
-            onDismiss = { showReplaceConfirmDialog = false },
-            onConfirm = {
-                form.password = PasswordGenerator.generate(excludeLookalike = excludeLookalike)
-                form.passwordVisible = true
-                showReplaceConfirmDialog = false
-            },
-        )
-    }
 }
 
+/** Mochi runs [onDismiss] after either button, so [onConfirm] only has to replace the password. */
 @Composable
 private fun ReplacePasswordConfirmDialog(
+    visible: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AlertDialog(
+    MochiDialog(
+        visible = visible,
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dialog_replace_password_title)) },
-        text = { Text(stringResource(R.string.dialog_replace_password_message)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.button_replace))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.button_cancel))
-            }
-        },
+        title = stringResource(R.string.dialog_replace_password_title),
+        message = stringResource(R.string.dialog_replace_password_message),
         modifier = modifier,
+        actions =
+            persistentListOf(
+                MochiDialogAction(
+                    stringResource(R.string.button_cancel),
+                    MochiDialogActionRole.Cancel,
+                    onClick = {},
+                ),
+                MochiDialogAction(
+                    stringResource(R.string.button_replace),
+                    MochiDialogActionRole.Primary,
+                    onClick = onConfirm,
+                ),
+            ),
     )
 }

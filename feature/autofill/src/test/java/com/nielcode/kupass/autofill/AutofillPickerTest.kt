@@ -1,6 +1,8 @@
 package com.nielcode.kupass.autofill
 
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
@@ -34,6 +36,18 @@ class AutofillPickerTest {
         compose.onNodeWithText("saver").assertDoesNotExist()
         compose.onNodeWithText("octo").assertExists()
         compose.onNodeWithText("fox").assertExists()
+    }
+
+    @Test
+    fun `the empty search field carries its placeholder so TalkBack can name it`() {
+        show(searchable = true)
+
+        compose
+            .onNode(
+                hasSetTextAction() and hasAnyDescendant(hasText("Search accounts")),
+                useUnmergedTree = true,
+            )
+            .assertExists()
     }
 
     @Test

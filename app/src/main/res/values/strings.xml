@@ -8,6 +8,7 @@
     <string name="edit_password">Edit password</string>
     <string name="password_detail">Password detail</string>
     <string name="show_password">Show password</string>
+    <string name="copy_value">Copy %1$s</string>
     <string name="copied">Copied to clipboard</string>
     
     <!-- Data Screen -->

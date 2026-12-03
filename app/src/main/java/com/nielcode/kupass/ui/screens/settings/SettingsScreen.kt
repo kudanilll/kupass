@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -38,6 +37,10 @@ import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.prefs.PreferenceManager
 import com.nielcode.kupass.security.AppLock
 import com.nielcode.kupass.ui.components.BottomFade
+import com.nielcode.kupass.ui.components.ListRow
+import com.nielcode.kupass.ui.components.ListSection
+import com.nielcode.kupass.ui.components.PickerRow
+import com.nielcode.kupass.ui.components.SwitchRow
 import com.nielcode.kupass.ui.components.TopFade
 import com.nielcode.kupass.ui.components.pageVerticalScroll
 import com.nielcode.kupass.ui.screens.pagerPageInsets
@@ -45,23 +48,15 @@ import com.nielcode.kupass.ui.theme.AppearanceSettings
 import com.nielcode.kupass.ui.theme.Typography
 import com.nielcode.kupass.ui.theme.kupassDarkColorScheme
 import com.nielcode.kupass.ui.theme.kupassLightColorScheme
-import com.nielcode.kupass.ui.theme.kupassMochiTextStyles
-import com.nielcode.kupass.ui.theme.toMochi
 import com.nielcode.kupass.update.CheckResult
 import com.nielcode.kupass.utils.AppConfig
 import com.nielcode.kupass.utils.openUrl
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
-import ui.feice.mochi.theme.MochiTheme
 
 private const val SECONDS_PER_MINUTE = 60
 
-/**
- * App settings: language, security, autofill, appearance, and about.
- *
- * Spike (UX-21): drawn with mochi-compose list components in the Kupass palette, to judge the
- * library before moving other screens.
- */
+/** App settings: language, security, autofill, appearance, and about. */
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
@@ -73,54 +68,46 @@ fun SettingsScreen(
 
     Scaffold(modifier = modifier.fillMaxSize(), contentWindowInsets = pagerPageInsets()) {
         innerPadding ->
-        val textStyles = remember { kupassMochiTextStyles() }
         val layoutDirection = LocalLayoutDirection.current
         val statusBar = innerPadding.calculateTopPadding()
-        // Kupass sets the system bars itself; Mochi only draws this page.
-        MochiTheme(
-            colors = MaterialTheme.colorScheme.toMochi(),
-            textStyles = textStyles,
-            systemBarAppearance = false,
+        Box(
+            modifier =
+                Modifier.fillMaxSize()
+                    .padding(
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection),
+                    )
         ) {
-            Box(
+            Column(
                 modifier =
                     Modifier.fillMaxSize()
+                        .pageVerticalScroll()
+                        // Inside the scroll: the content can scroll under the status bar at the
+                        // top and above the floating navigation at the bottom.
                         .padding(
-                            start = innerPadding.calculateStartPadding(layoutDirection),
-                            end = innerPadding.calculateEndPadding(layoutDirection),
+                            top = statusBar + 16.dp,
+                            bottom = 16.dp + contentPadding.calculateBottomPadding(),
                         )
             ) {
-                Column(
-                    modifier =
-                        Modifier.fillMaxSize()
-                            .pageVerticalScroll()
-                            // Inside the scroll: the content can scroll under the status bar at
-                            // the top and above the floating navigation at the bottom.
-                            .padding(
-                                top = statusBar + 16.dp,
-                                bottom = 16.dp + contentPadding.calculateBottomPadding(),
-                            )
-                ) {
-                    GeneralSection(settings)
-                    SecuritySection(settings)
-                    AutofillSection(
-                        onAllowBackground = onAllowBackground,
-                        offerToSave = settings.offerToSaveLogins,
-                        onOfferToSaveChange = settings::selectOfferToSaveLogins,
-                    )
-                    AppearanceSection(settings)
-                    AboutSection(
-                        settings = settings,
-                        onOpen = { launch ->
-                            // Use the launching activity's bounded allowance for external screens.
-                            onAllowBackground()
-                            launch(context)
-                        },
-                    )
-                }
-                TopFade(statusBar = statusBar, modifier = Modifier.align(Alignment.TopCenter))
-                BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
+                GeneralSection(settings)
+                SecuritySection(settings)
+                AutofillSection(
+                    onAllowBackground = onAllowBackground,
+                    offerToSave = settings.offerToSaveLogins,
+                    onOfferToSaveChange = settings::selectOfferToSaveLogins,
+                )
+                AppearanceSection(settings)
+                AboutSection(
+                    settings = settings,
+                    onOpen = { launch ->
+                        // Use the launching activity's bounded allowance for external screens.
+                        onAllowBackground()
+                        launch(context)
+                    },
+                )
             }
+            TopFade(statusBar = statusBar, modifier = Modifier.align(Alignment.TopCenter))
+            BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
         }
     }
 }
@@ -230,8 +217,8 @@ internal class SettingsController(
 
 @Composable
 private fun GeneralSection(settings: SettingsController) {
-    SettingsSection(title = stringResource(R.string.settings)) {
-        SettingsPickerRow(
+    ListSection(title = stringResource(R.string.settings)) {
+        PickerRow(
             title = stringResource(R.string.settings_language_title),
             options = stringArrayResource(R.array.language_list).toList().toImmutableList(),
             selectedIndex = settings.language,
@@ -243,8 +230,8 @@ private fun GeneralSection(settings: SettingsController) {
 @Composable
 private fun SecuritySection(settings: SettingsController) {
     val options = AppLock.TIMEOUT_OPTIONS_SECONDS
-    SettingsSection(title = stringResource(R.string.settings_category_security)) {
-        SettingsPickerRow(
+    ListSection(title = stringResource(R.string.settings_category_security)) {
+        PickerRow(
             title = stringResource(R.string.settings_auto_lock_title),
             options = options.map { autoLockLabel(it) }.toImmutableList(),
             selectedIndex = options.indexOf(settings.autoLockSeconds).coerceAtLeast(0),
@@ -262,8 +249,8 @@ private fun SecuritySection(settings: SettingsController) {
 @Composable
 private fun AppearanceSection(settings: SettingsController) {
     val dynamicColorSupported = DynamicColors.isDynamicColorAvailable()
-    SettingsSection(title = stringResource(R.string.settings_category_appearance)) {
-        SettingsPickerRow(
+    ListSection(title = stringResource(R.string.settings_category_appearance)) {
+        PickerRow(
             title = stringResource(R.string.settings_theme_title),
             options = stringArrayResource(R.array.theme_list).toList().toImmutableList(),
             selectedIndex = settings.theme,
@@ -288,8 +275,8 @@ private fun AppearanceSection(settings: SettingsController) {
 private fun AboutSection(settings: SettingsController, onOpen: ((Context) -> Unit) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    SettingsSection(title = stringResource(R.string.settings_category_developer)) {
-        SettingsRow(
+    ListSection(title = stringResource(R.string.settings_category_developer)) {
+        ListRow(
             title = stringResource(R.string.settings_license_title),
             subtitle = stringResource(R.string.settings_license_summary),
             chevron = true,
@@ -304,7 +291,7 @@ private fun AboutSection(settings: SettingsController, onOpen: ((Context) -> Uni
                 }
             },
         )
-        SettingsRow(
+        ListRow(
             title = stringResource(R.string.settings_check_updates),
             subtitle =
                 stringResource(
@@ -320,7 +307,7 @@ private fun AboutSection(settings: SettingsController, onOpen: ((Context) -> Uni
                 }
             },
         )
-        SettingsRow(
+        ListRow(
             title = stringResource(R.string.app_name),
             subtitle = "${installedVersionLabel()} - ${BuildConfig.BUILD_TYPE}",
             chevron = true,
