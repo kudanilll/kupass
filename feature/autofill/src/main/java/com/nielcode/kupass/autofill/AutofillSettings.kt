@@ -10,14 +10,25 @@ import androidx.core.net.toUri
 /** What the app's Settings screen needs to show and change the autofill service. */
 object AutofillSettings {
 
-    /** True when Kupass is the device's active autofill service. */
+    /** True when Kupass is the device's active autofill service. Pass an activity. */
     fun isKupassEnabled(context: Context): Boolean =
-        context.getSystemService(AutofillManager::class.java)?.hasEnabledAutofillServices() == true
+        autofillManager(context)?.hasEnabledAutofillServices() == true
 
-    /** Turns autofill off for the user. Works only while Kupass is the active service. */
+    /**
+     * Turns autofill off for the user. Works only while Kupass is the active service. Pass an
+     * activity.
+     */
     fun disable(context: Context) {
-        context.getSystemService(AutofillManager::class.java)?.disableAutofillServices()
+        autofillManager(context)?.disableAutofillServices()
     }
+
+    /**
+     * After Kupass is force-stopped, Android keeps no autofill service for the user until an app
+     * connects to autofill, so asking it whether Kupass is on says no, and turning it off does
+     * nothing. isEnabled() connects the calling activity, which sets that service up again.
+     */
+    private fun autofillManager(context: Context): AutofillManager? =
+        context.getSystemService(AutofillManager::class.java)?.apply { isEnabled }
 
     /** Opens the system picker with Kupass preselected. */
     fun enableIntent(context: Context): Intent =

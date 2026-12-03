@@ -4,11 +4,11 @@ Working rules for AI agents contributing to Kupass. They apply to every task.
 
 ## 1. Use The Available Resources
 
-Before relying on memory, check what the session provides and use it.
+Before relying on memory, check what the session provides and use it. The skills and slash commands below are the Claude Code setup; other agents use their own equivalents.
 
 | Need                                                                      | Use                                                                                                                                                                                            |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library/API docs (Compose, Room, Navigation, AGP, Kotlin, Keystore, etc.) | **context7 MCP** (`resolve-library-id`, then `query-docs`). Training data may be outdated, and this project is on very recent versions (AGP 9, Kotlin 2.4, Compose BOM 2026.06).               |
+| Library/API docs (Compose, Room, Navigation, AGP, Kotlin, Keystore, etc.) | **context7 MCP** (`resolve-library-id`, then `query-docs`). Training data may be outdated, and this project is on very recent versions (AGP 9, Kotlin 2.4, Compose BOM 2026.11).               |
 | Understanding or locating code                                            | Read `docs/codebase/` first. Use **codegraph** when `.codegraph/` exists at the repo root, and the `codebase-memory-mcp` skill when its MCP server is connected. Otherwise use Grep/Glob/Read. |
 | Re-mapping / re-documenting the codebase                                  | `acquire-codebase-knowledge` skill (writes `docs/codebase/*`). `doc-and-modernize` for a single deep architecture doc or a migration plan.                                                     |
 | Planning features/epics                                                   | `breakdown-feature-prd`, `breakdown-feature-implementation`, `breakdown-plan`, `breakdown-test` skills                                                                                         |
@@ -26,12 +26,14 @@ If a skill or MCP server fits the task, use it and name it in the end-of-turn re
 
 ## 2. Workflow
 
-1. **Understand first.** Read `CLAUDE.md`, the relevant file in `docs/ai/`, and the code you are about to change. Treat the docs as a snapshot and trust the code when they disagree.
+1. **Understand first.** Read `AGENTS.md`, the relevant file in `docs/ai/`, and the code you are about to change. Treat the docs as a snapshot and trust the code when they disagree.
 2. **Plan non-trivial work.** Anything touching crypto, the Room schema, import/export, or more than about 3 files gets a short plan first. Confirm product-level choices with Danil.
 3. **Keep changes small and focused.** Don't refactor unrelated code in a feature or bugfix change.
 4. **Verify.** For code changes run `./gradlew spotlessApply`, then `spotlessCheck detektMain detektTest testDebugUnitTest lintDebug assembleDebug` (every module). All must pass: detekt 0 issues (fix findings; a `@Suppress` needs a written reason next to it, and there is no baseline), lint 0 errors. Add or update unit tests for logic changes (repository, crypto, import/export, ViewModels).
 5. **Report honestly.** If a build or test fails or a step was skipped, say so, with the output.
-6. **Update docs.** If behavior, structure, or known issues change, update `docs/codebase/CONCERNS.md` (and whichever other `docs/codebase/*` or `docs/ai/*` file is affected) in the same change.
+6. **Update docs.** If behavior, structure, or known issues change, update `docs/codebase/CONCERNS.md` (and whichever other `docs/codebase/*` or `docs/ai/*` file is affected) in the same change. In `CONCERNS.md`, delete finished items instead of marking them done.
+7. **Format docs.** Write Markdown in plain, direct English, then run `npx --yes prettier@3.6.2 --write <file>`. Keep table cells within the existing column widths, so prettier doesn't realign whole tables.
+8. **Devices and memory.** Test on the device or emulator Danil already has running; never create or start another emulator (the development machine has 16 GB of RAM). When memory is low, run Gradle in the foreground with `--max-workers=2`. Never guess or enter a device PIN.
 
 ## 3. Hard Rules
 
@@ -52,6 +54,7 @@ If a skill or MCP server fits the task, use it and name it in the end-of-turn re
 - Branch names use the commit-type prefixes: `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`, `test/`, `ci/`, `build/` (e.g. `feat/app-lock`, `fix/backup-portability`).
 - Changes reach `master` only through a pull request. A repository ruleset on `master` requires one approving review, a passing `Format, analyze, build, test, lint` CI job, and resolved review threads. New pushes dismiss earlier approvals, and force pushes and branch deletion are blocked. GitHub doesn't let authors approve their own PR, so Danil merges his own PRs through the admin bypass after reviewing them. Contributor and Dependabot PRs need his approval.
 - Commit or push only when asked.
+- After a PR is merged, delete its remote branch and keep the local one.
 - Commit with `git commit -s` (sign-off; commits are GPG-signed, so Danil enters the passphrase). Never add `Co-Authored-By` or other AI attribution to commits or PR descriptions.
 - Conventional-style messages, as already used in history: `feat(crypto): ...`, `fix: ...`, `refactor: ...`, `style: ...`, `docs: ...`, `test: ...`.
 - Never skip hooks or force-push without explicit instruction.
