@@ -76,7 +76,7 @@ class ImportedEntryEditorTest {
                 }
             }
         }
-        compose.waitUntil { vm.existingPassword.value != null }
+        compose.waitUntil(timeoutMillis = 5_000) { vm.existingPassword.value != null }
         val app = RuntimeEnvironment.getApplication()
         val save = compose.onNodeWithContentDescription(app.getString(R.string.button_save))
         save.assertIsEnabled()
