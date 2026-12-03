@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Beta releases: pushing a tag such as `v3.1.0-beta.1` publishes the signed APK as a GitHub prerelease. Release builds take their versionCode from the tag, so each beta installs as an update over the previous one, and the stable release over every beta.
 - Autofill: Kupass fills saved sign-ins in apps and supported browsers after fingerprint/face or device-credential verification, and stays unlocked for your auto-lock time. Before verification it shows nothing but "Kupass".
 - On sign-up forms, Kupass suggests a strong password and saves it before filling it; the username is added when you confirm the save prompt. Kupass can also offer to save new sign-ins (Settings › Autofill, on by default).
+- While Kupass is the autofill service, Settings › Autofill has a button for the default browser, such as "Use Kupass in Firefox". Chrome and browsers built on Chromium open "Autofill using another service". Firefox, Firefox Beta, and Firefox Nightly open their Passwords page, where their own saving and filling can be turned off. Browsers that open neither page get no button.
 - Accidental password overwrite protection in the password editor: clicking the generator button when a password is already present displays a confirmation dialog before replacing it.
 - Setting to exclude lookalike and ambiguous characters (O, 0, I, l, 1, |) from generated passwords in Security settings.
 - Instant password generator on the password editor screen: generate strong, cryptographically secure 16-character passwords using a dice button next to the password field.
@@ -37,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Portable encrypted backups: export asks for a backup password and encrypts the whole vault (PBKDF2-HMAC-SHA256 + AES-256-GCM), so a backup can be restored on a new phone or after reinstalling.
 
 ### Changed
+
+- A new color palette: a deep green (`#0C6A4B`) with grey-green, sage and cream in the light theme, and mint on dark teal in the dark theme. The app icon and the splash screen use it too.
 
 - The code is split into core modules (security, data, design system) built with shared Gradle convention plugins. The app behaves exactly as before, and CI now checks every module.
 - The Home tab is now called Vault (Brankas in Indonesian) and uses a padlock icon.
@@ -66,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Swipe an individual account physically left-to-right to request its existing delete confirmation; leftward swipes on Home reach Data, and vertical swipes still scroll. Site/app items never perform bulk deletion; accessibility delete uses the same confirmation.
 - Lookalike characters, Offer to save logins, and Dynamic colors in Settings are switches you flip in place instead of Enable/Disable dialogs.
 - Turning dynamic colors on or off recolors Kupass at once, without a restart.
+- Settings has a new look built with mochi-compose: rounded cards without icons under the usual section titles, shorter text, and menus for language, auto-lock, and theme. Row text wraps at large font sizes instead of being cut off, and the page scrolls under a transparent status bar with a fade at the top, like the one at the bottom.
 - Settings › Kupass opens the Kupass website, kupass.nielcode.com, instead of the GitHub repository.
 - A new app icon: the dotted key from the splash screen, white on the Kupass primary green. Android 13 and later can tint it with the other themed icons.
 - On Android 12 and later the splash key draws itself dot by dot, from the ring to the teeth, in 0.8 seconds. When Kupass is ready sooner, the splash screen waits for the whole key.

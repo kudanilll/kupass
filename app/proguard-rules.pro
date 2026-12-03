@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# MochiOverlayAccessibility.kt finds Mochi's dialog and menu overlays by this class name.
+-keepnames class ui.feice.mochi.overlay.OverlayFrame

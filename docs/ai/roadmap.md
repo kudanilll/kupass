@@ -156,6 +156,8 @@ Danil will send reference images for the redesign items, and the list may grow.
 | UX-17 | Grouping: group and ungroup accounts by long-press (needs a Room migration and a design)         | Open                                         |
 | UX-18 | Redesign: text fields, the editor app bar, dialogs, and empty and other states                   | Waiting for reference images                 |
 | UX-19 | Autofill: the account picker as a dialog, and a redesigned Kupass button                         | Waiting for reference images                 |
+| UX-20 | New color palette from Danil: `#0C6A4B` `#4E6F63` `#AFC7BD` `#F7F4ED` `#2F3D3A`, light and dark  | ✅ Done 2026-11-16 on `feat/palette`         |
+| UX-21 | Try the mochi-compose components on the Settings screen before deciding on a full move           | ✅ Kept 2026-12-02 on `spike/mochi-settings` |
 
 ### Epic E5: Lightweight & Fast (M2, size S)
 
