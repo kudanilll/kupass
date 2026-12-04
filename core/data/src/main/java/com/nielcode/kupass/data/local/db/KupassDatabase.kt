@@ -22,7 +22,7 @@ abstract class KupassDatabase : RoomDatabase() {
         const val DATABASE_NAME = "kupass_database"
 
         /** Every migration, in order. Empty while the schema is still at version 1. */
-        val MIGRATIONS: Array<Migration> = arrayOf()
+        val MIGRATIONS: Array<Migration> = emptyArray()
 
         @Volatile private var INSTANCE: KupassDatabase? = null
 
