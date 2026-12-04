@@ -86,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Tapping a tab in the bottom bar highlights it right away, instead of passing through the tab in between. The add button and the bar's position change with the page from the start, rather than jumping sideways halfway through. A short swipe that snaps back no longer moves the bar.
 - Going back from an account's details or editor sometimes showed the lock screen on the page as it slid away. The page now keeps what it showed until it is gone.
 - On Android 12 and later, the splash screen used the phone's light or dark mode even when Settings › Theme chose the other one.
 - On the Data page, swiping to Vault or Settings stopped working after one drag up or down, and the page never stretched at its edges.

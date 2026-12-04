@@ -3,6 +3,7 @@ package com.nielcode.kupass.ui.screens
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.OverscrollFactory
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -11,6 +12,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -73,6 +76,43 @@ class PagerInteractionTest {
         compose.onNodeWithContentDescription("Vault").assertIsDisplayed()
         compose.onNodeWithText("Import Password").assertIsDisplayed().performClick()
         assertEquals(1, imports)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `tapping a tab selects it at once instead of passing through the tabs between`() {
+        compose.setContent {
+            KupassTheme(dynamicColor = false) {
+                MainPager(onAddClick = {}, onTabChange = {}) { tab, _ -> Text(tab.name) }
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Settings").performClick()
+        // A few frames in, the pager is still near Vault; the bar must already show Settings.
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithContentDescription("Settings").assertIsSelected()
+        compose.onNodeWithContentDescription("Vault").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Data").assertIsNotSelected()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a short drag that may still snap back keeps the current tab`() {
+        compose.setContent {
+            KupassTheme(dynamicColor = false) {
+                MainPager(onAddClick = {}, onTabChange = {}) { tab, _ ->
+                    Text(tab.name, Modifier.fillMaxSize().testTag("page-${tab.name}"))
+                }
+            }
+        }
+        compose.onNodeWithTag("page-Home").performTouchInput {
+            down(center)
+            // Well under half a page, still held: the pager could settle either way.
+            moveBy(Offset(-width / 5f, 0f))
+        }
+        compose.onNodeWithContentDescription("Vault").assertIsSelected()
+        compose.onNodeWithContentDescription("Data").assertIsNotSelected()
     }
 
     @Test
