@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,11 +33,14 @@ import ui.feice.mochi.basic.MochiButtonStyle
 import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.MochiTextFieldDefaults
 import ui.feice.mochi.basic.Text
+import ui.feice.mochi.list.MochiListDefaults
 import ui.feice.mochi.shape.MochiRoundedRectangle
 import ui.feice.mochi.theme.MochiTheme
 
 /** Corner radius shared by vault field cards (detail view and editable fields). */
 val VaultFieldCorner = 16.dp
+
+private const val FORM_FIELD_MAX_LINES = 5
 
 /** Shape of vault field cards. */
 val VaultFieldShape = MochiRoundedRectangle(VaultFieldCorner)
@@ -119,6 +125,69 @@ fun VaultTextField(
     }
 }
 
+/**
+ * A text field row for a Mochi list card, drawn like MochiListTextFieldRow (same text, padding, and
+ * height). Kupass draws it because that row's clear button has a fixed Chinese TalkBack label and
+ * its placeholder sits outside the field. [label] names the field for TalkBack; the card's header
+ * shows it on screen.
+ */
+@Composable
+fun FormTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    singleLine: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val colors = MochiListDefaults.colors()
+    val style = MochiTheme.textStyles.body
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = label },
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else FORM_FIELD_MAX_LINES,
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        textStyle = style.copy(color = colors.content),
+        cursorBrush = SolidColor(colors.accent),
+        decorationBox = { innerTextField ->
+            Row(
+                modifier =
+                    Modifier.heightIn(min = MochiListDefaults.RowMinHeight)
+                        .padding(
+                            start = MochiListDefaults.RowPadding,
+                            // A trailing button brings its own touch padding.
+                            end = if (trailing != null) 4.dp else MochiListDefaults.RowPadding,
+                        ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier =
+                        Modifier.weight(1f)
+                            .padding(vertical = MochiListDefaults.RowVerticalPadding),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    // Inside the field, so TalkBack reads it as the field's hint.
+                    if (value.isEmpty() && placeholder.isNotEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = style,
+                            color = MochiTextFieldDefaults.colors().placeholder,
+                        )
+                    }
+                    innerTextField()
+                }
+                trailing?.invoke()
+            }
+        },
+    )
+}
+
 @Preview
 @Composable
 private fun VaultTextFieldPreview() {
@@ -149,7 +218,7 @@ private fun VaultTextFieldPreview() {
 val SecretKeyboardOptions =
     KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
 
-/** Eye icon that shows or hides a password field. */
+/** Eye icon that shows or hides a password field; TalkBack names what a tap does. */
 @Composable
 fun PasswordVisibilityToggle(
     visible: Boolean,
@@ -163,7 +232,8 @@ fun PasswordVisibilityToggle(
     ) {
         Icon(
             imageVector = if (visible) KupassIcons.Visibility else KupassIcons.VisibilityOff,
-            contentDescription = stringResource(R.string.show_password),
+            contentDescription =
+                stringResource(if (visible) R.string.hide_password else R.string.show_password),
             tint = MochiTextFieldDefaults.colors().icon,
         )
     }

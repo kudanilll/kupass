@@ -42,6 +42,12 @@ import org.robolectric.annotation.GraphicsMode
 class ImportedEntryEditorTest {
     @get:Rule val compose = createComposeRule()
 
+    /** A field by its TalkBack name; on screen the name is the card's header. */
+    private fun field(labelRes: Int) =
+        compose.onNodeWithContentDescription(
+            RuntimeEnvironment.getApplication().getString(labelRes)
+        )
+
     @Test
     fun `protected imported editor accepts whitespace password preserves credentials and rejects empty`() {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
@@ -80,18 +86,16 @@ class ImportedEntryEditorTest {
         val app = RuntimeEnvironment.getApplication()
         val save = compose.onNodeWithContentDescription(app.getString(R.string.button_save))
         save.assertIsEnabled()
-        val password = compose.onNodeWithText(app.getString(R.string.password_hint))
+        val password = field(R.string.password_hint)
         password.performTextReplacement("")
         save.assertIsNotEnabled()
         password.performTextReplacement(" \t ")
         save.assertIsEnabled()
-        val site = compose.onNodeWithText(app.getString(R.string.site_or_app_hint))
+        val site = field(R.string.site_or_app_hint)
         site.performTextReplacement(" \t ")
         save.assertIsNotEnabled()
         site.performTextReplacement(original.siteName)
-        compose
-            .onNodeWithText(app.getString(R.string.note_hint))
-            .performTextReplacement(" edited note ")
+        field(R.string.note_hint).performTextReplacement(" edited note ")
         save.assertIsEnabled().performClick()
         compose.waitUntil(timeoutMillis = 5_000) { compose.runOnIdle { navigatedBack } }
 
@@ -120,14 +124,13 @@ class ImportedEntryEditorTest {
             }
         }
         val app = RuntimeEnvironment.getApplication()
-        val site = compose.onNodeWithText(app.getString(R.string.site_or_app_hint))
+        val site = field(R.string.site_or_app_hint)
         site.performTextReplacement("Example Site")
 
         val save = compose.onNodeWithContentDescription(app.getString(R.string.button_save))
         save.assertIsNotEnabled()
 
-        val generateButton =
-            compose.onNodeWithContentDescription(app.getString(R.string.generate_password))
+        val generateButton = compose.onNodeWithText(app.getString(R.string.generate_password))
         generateButton.assertIsEnabled()
         generateButton.performClick()
 
@@ -150,15 +153,14 @@ class ImportedEntryEditorTest {
             }
         }
         val app = RuntimeEnvironment.getApplication()
-        val site = compose.onNodeWithText(app.getString(R.string.site_or_app_hint))
+        val site = field(R.string.site_or_app_hint)
         site.performTextReplacement("Example Site")
 
-        val passwordField = compose.onNodeWithText(app.getString(R.string.password_hint))
+        val passwordField = field(R.string.password_hint)
         val initialPassword = "existingSecretPassword"
         passwordField.performTextReplacement(initialPassword)
 
-        val generateButton =
-            compose.onNodeWithContentDescription(app.getString(R.string.generate_password))
+        val generateButton = compose.onNodeWithText(app.getString(R.string.generate_password))
         generateButton.assertIsEnabled()
         generateButton.performClick()
 

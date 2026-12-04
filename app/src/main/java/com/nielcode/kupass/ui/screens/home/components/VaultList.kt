@@ -71,7 +71,6 @@ fun VaultList(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     siteIcons: SiteIcons? = null,
     onGroupClick: ((Long) -> Unit)? = null,
-    showHeadline: Boolean = true,
     visibleGroups: List<VaultGroup> = emptyList(),
     filteredPasswords: List<PasswordEntity> = passwords,
 ) {
@@ -110,7 +109,7 @@ fun VaultList(
                 ),
         ) {
             item(key = "headline", contentType = "headline") {
-                VaultHeadline(showHeadline && !searchActive)
+                VaultHeadline(!searchActive)
             }
             if (search != null)
                 vaultSearchBar(search, searchActive, onSearchActiveChange, listState, statusBar)
@@ -120,17 +119,16 @@ fun VaultList(
                 item(key = "empty", contentType = "empty") {
                     VaultEmptyState(
                         query = query,
-                        accountList = !showHeadline,
                         modifier = Modifier.fillParentMaxHeight(EMPTY_STATE_HEIGHT_FRACTION),
                     )
                 }
             } else if (onGroupClick != null) {
                 groupRows(activeGroups, onGroupClick, onItemClick, onDeleteItem, siteIcons)
             } else {
-                accountRows(matching, onItemClick, onDeleteItem, siteIcons, !showHeadline)
+                accountRows(matching, onItemClick, onDeleteItem, siteIcons, accountList = false)
             }
         }
-        if (showHeadline) BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
+        BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -200,6 +198,29 @@ private fun GroupRow(
             onDelete = { onDelete(account) },
             shape = shape,
         )
+    }
+}
+
+/** A site's accounts, for a page on Mochi's lazy scaffold. */
+internal fun LazyListScope.vaultAccounts(
+    accounts: List<PasswordEntity>,
+    loading: Boolean,
+    onItemClick: (PasswordEntity) -> Unit,
+    onDeleteItem: (PasswordEntity) -> Unit,
+    siteIcons: SiteIcons?,
+) {
+    if (loading) {
+        item(key = "loading", contentType = "loading") { VaultListSkeleton() }
+    } else if (accounts.isEmpty()) {
+        item(key = "empty", contentType = "empty") {
+            VaultEmptyState(
+                query = "",
+                accountList = true,
+                modifier = Modifier.fillParentMaxHeight(EMPTY_STATE_HEIGHT_FRACTION),
+            )
+        }
+    } else {
+        accountRows(accounts, onItemClick, onDeleteItem, siteIcons, accountList = true)
     }
 }
 

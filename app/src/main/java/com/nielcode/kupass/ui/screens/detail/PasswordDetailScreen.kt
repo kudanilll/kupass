@@ -2,18 +2,14 @@ package com.nielcode.kupass.ui.screens.detail
 
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -34,11 +30,9 @@ import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.db.PasswordEntity
 import com.nielcode.kupass.security.SecureClipboard
 import com.nielcode.kupass.ui.components.DeletePasswordDialog
-import com.nielcode.kupass.ui.components.KupassTitleBar
+import com.nielcode.kupass.ui.components.KupassPage
 import com.nielcode.kupass.ui.components.PasswordVisibilityToggle
-import com.nielcode.kupass.ui.components.VaultFieldShape
 import com.nielcode.kupass.ui.components.mergeButtonLabel
-import com.nielcode.kupass.ui.components.pageVerticalScroll
 import com.nielcode.kupass.ui.icons.KupassIcons
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -50,11 +44,14 @@ import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.MochiItem
 import ui.feice.mochi.basic.MochiTextFieldDefaults
 import ui.feice.mochi.basic.Text
+import ui.feice.mochi.list.MochiListDefaults
+import ui.feice.mochi.list.MochiListSection
 import ui.feice.mochi.theme.LocalContentColor
 import ui.feice.mochi.theme.MochiTheme
 
 private const val MASKED_PASSWORD = "••••••••"
 private const val FIELD_MAX_LINES = 3
+private val ValueVerticalPadding = 12.dp
 
 /** One vault entry: copy any field, reveal the password, edit, or delete. */
 @Composable
@@ -102,24 +99,18 @@ fun PasswordDetailScreen(
         )
     }
 
-    Scaffold(
+    KupassPage(
+        title = stringResource(R.string.password_detail),
+        onBack = onNavigateBack,
         modifier = modifier,
-        topBar = {
-            KupassTitleBar(
-                title = stringResource(R.string.password_detail),
-                onBack = onNavigateBack,
-                actions = {
-                    DetailOverflowMenu(
-                        onEdit = { current?.let { onNavigateToEdit(it.id) } },
-                        onDelete = { showDeleteDialog = true },
-                    )
-                },
+        actions = {
+            DetailOverflowMenu(
+                onEdit = { current?.let { onNavigateToEdit(it.id) } },
+                onDelete = { showDeleteDialog = true },
             )
         },
-    ) { innerPadding ->
-        if (current != null) {
-            DetailContent(password = current, modifier = Modifier.padding(innerPadding))
-        }
+    ) {
+        if (current != null) DetailContent(password = current)
     }
 }
 
@@ -162,41 +153,33 @@ private fun DetailOverflowMenu(
 }
 
 @Composable
-private fun DetailContent(password: PasswordEntity, modifier: Modifier = Modifier) {
+private fun ColumnScope.DetailContent(password: PasswordEntity) {
     val clipboard = rememberClipboardCopier()
-    Column(
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp).pageVerticalScroll(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DetailField(
-            label = stringResource(R.string.site_or_app_hint),
-            value = password.siteName,
-            onCopy = { clipboard.copy("Site", password.siteName) },
-        )
-        OptionalDetailField(
-            R.string.username_hint,
-            password.username,
-            onCopy = { clipboard.copy("Username", password.username) },
-        )
-        PasswordField(
-            password = password.password,
-            onCopy = { clipboard.copy("Password", password.password, sensitive = true) },
-        )
-        OptionalDetailField(
-            R.string.url_label,
-            password.url,
-            onCopy = { clipboard.copy("URL", password.url) },
-        )
-        OptionalDetailField(
-            R.string.notes_label,
-            password.notes,
-            onCopy = { clipboard.copy("Notes", password.notes) },
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Timestamp(labelRes = R.string.created_at, epochMillis = password.createdAt)
-        Timestamp(labelRes = R.string.updated_at, epochMillis = password.updatedAt)
-        Spacer(modifier = Modifier.height(16.dp))
-    }
+    DetailField(
+        label = stringResource(R.string.site_or_app_hint),
+        value = password.siteName,
+        onCopy = { clipboard.copy("Site", password.siteName) },
+    )
+    OptionalDetailField(
+        R.string.username_hint,
+        password.username,
+        onCopy = { clipboard.copy("Username", password.username) },
+    )
+    PasswordField(
+        password = password.password,
+        onCopy = { clipboard.copy("Password", password.password, sensitive = true) },
+    )
+    OptionalDetailField(
+        R.string.url_label,
+        password.url,
+        onCopy = { clipboard.copy("URL", password.url) },
+    )
+    OptionalDetailField(
+        R.string.notes_label,
+        password.notes,
+        onCopy = { clipboard.copy("Notes", password.notes) },
+    )
+    Timestamps(createdAt = password.createdAt, updatedAt = password.updatedAt)
 }
 
 /** The password, masked until the user reveals it. */
@@ -231,18 +214,29 @@ private fun OptionalDetailField(
     }
 }
 
+/** When the entry was created and last changed, as a footnote under the cards. */
 @Composable
-private fun Timestamp(labelRes: Int, epochMillis: Long, modifier: Modifier = Modifier) {
+private fun Timestamps(createdAt: Long, updatedAt: Long, modifier: Modifier = Modifier) {
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
-    Text(
-        text = "${stringResource(labelRes)}: ${dateFormat.format(Date(epochMillis))}",
-        style = MochiTheme.textStyles.footnote,
-        color = MochiTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
+    Column(
+        modifier = modifier.padding(horizontal = MochiListDefaults.TextRowPadding),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        for ((labelRes, epochMillis) in
+            listOf(R.string.created_at to createdAt, R.string.updated_at to updatedAt)) {
+            Text(
+                text = "${stringResource(labelRes)}: ${dateFormat.format(Date(epochMillis))}",
+                style = MochiTheme.textStyles.footnote,
+                color = MochiTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
-/** A labeled value with a copy button and an optional extra action before it. */
+/**
+ * A Mochi card under the field's name, holding the value, a copy button, and an optional extra
+ * action before it. The editor shows the same cards with text fields in them.
+ */
 @Composable
 private fun DetailField(
     label: String,
@@ -251,45 +245,33 @@ private fun DetailField(
     modifier: Modifier = Modifier,
     trailingAction: (@Composable () -> Unit)? = null,
 ) {
-    val styles = MochiTheme.textStyles
-    val colors = MochiTheme.colorScheme
-    // The same card as VaultTextField, so the editor looks like this page made editable.
-    Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(MochiTextFieldDefaults.colors().container, VaultFieldShape)
-    ) {
-        Column(
+    MochiListSection(modifier = modifier, header = label) {
+        Row(
             modifier =
                 Modifier.fillMaxWidth()
-                    .padding(start = 16.dp, top = 10.dp, end = 4.dp, bottom = 4.dp)
+                    .heightIn(min = MochiListDefaults.RowMinHeight)
+                    .padding(start = MochiListDefaults.RowPadding, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = label, style = styles.footnote, color = colors.primary)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = value,
+                style = MochiTheme.textStyles.body,
+                color = MochiTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f).padding(vertical = ValueVerticalPadding),
+                maxLines = FIELD_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            trailingAction?.invoke()
+            MochiIconButton(
+                onClick = onCopy,
+                modifier = Modifier.mergeButtonLabel(),
+                style = MochiButtonStyle.Text,
             ) {
-                Text(
-                    text = value,
-                    style = styles.body,
-                    color = colors.onSurface,
-                    modifier = Modifier.weight(1f),
-                    maxLines = FIELD_MAX_LINES,
-                    overflow = TextOverflow.Ellipsis,
+                Icon(
+                    KupassIcons.ContentCopy,
+                    contentDescription = stringResource(R.string.copy_value, label),
+                    tint = MochiTextFieldDefaults.colors().icon,
                 )
-                trailingAction?.invoke()
-                MochiIconButton(
-                    onClick = onCopy,
-                    modifier = Modifier.mergeButtonLabel(),
-                    style = MochiButtonStyle.Text,
-                ) {
-                    Icon(
-                        KupassIcons.ContentCopy,
-                        contentDescription = stringResource(R.string.copy_value, label),
-                        tint = MochiTextFieldDefaults.colors().icon,
-                    )
-                }
             }
         }
     }

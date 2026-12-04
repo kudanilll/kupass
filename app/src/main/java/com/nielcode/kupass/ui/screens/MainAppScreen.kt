@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,6 +37,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -140,16 +142,17 @@ fun MainAppScreen(
     NavDisplay(
         backStack = backStack,
         onBack = navigator::goBack,
-        modifier = modifier,
+        // The black shows only through a page fading under a push, so it reads as a dim.
+        modifier = modifier.background(Color.Black),
         // Each entry gets its own saved state and ViewModels, cleared when it is popped.
         entryDecorators =
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
             ),
-        transitionSpec = { crossFade() },
-        popTransitionSpec = { crossFade() },
-        predictivePopTransitionSpec = { crossFade() },
+        transitionSpec = { push() },
+        popTransitionSpec = { pop() },
+        predictivePopTransitionSpec = { pop() },
         entryProvider =
             entryProvider {
                 publicEntries(navigator, authentication, homeViewModel)
