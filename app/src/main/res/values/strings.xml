@@ -12,7 +12,8 @@
     <string name="copied">Copied to clipboard</string>
     
     <!-- Data Screen -->
-    <string name="data_export_import_title">Export &amp; Import</string>
+    <string name="data_export_title">Export</string>
+    <string name="data_import_title">Import</string>
     <string name="data_export_subtitle">Password-protected .kupass backup</string>
     <string name="data_import_subtitle">Kupass backup or Google Password Manager CSV</string>
 

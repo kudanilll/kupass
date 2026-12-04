@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import ui.feice.mochi.basic.MochiTextFieldDefaults
 import ui.feice.mochi.basic.Text
@@ -44,6 +45,8 @@ fun KupassSearchField(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = MochiTextFieldDefaults.colors()
+    // Mochi's fill is translucent; flattened onto the page so rows scrolling under it stay hidden.
+    val container = colors.container.compositeOver(MochiTheme.colorScheme.background)
     CompositionLocalProvider(
         LocalTextSelectionColors provides rememberSelectionColors(colors.cursor)
     ) {
@@ -59,7 +62,7 @@ fun KupassSearchField(
             decorationBox = { innerTextField ->
                 Row(
                     modifier =
-                        Modifier.background(colors.container, MochiTextFieldDefaults.Shape)
+                        Modifier.background(container, MochiTextFieldDefaults.Shape)
                             .heightIn(min = MochiTextFieldDefaults.Height)
                             .padding(
                                 start =

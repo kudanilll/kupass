@@ -48,6 +48,8 @@ class PagerInteractionTest {
     @get:Rule(order = 1) val compose = createComposeRule()
 
     @Test
+    // The tab bar's mochi-icons read an ALPHA_8 bitmap, which legacy graphics can't.
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `Data stretch gestures keep navigation visible and buttons usable`() {
         var imports = 0
         compose.setContent {

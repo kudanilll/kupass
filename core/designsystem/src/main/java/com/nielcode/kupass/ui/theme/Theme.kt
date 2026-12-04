@@ -92,12 +92,23 @@ private val darkScheme =
         surfaceContainerHighest = surfaceContainerHighestDark,
     )
 
-fun kupassLightColorScheme(context: Context, dynamicColor: Boolean): ColorScheme =
-    if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        dynamicLightColorScheme(context)
-    } else {
-        lightScheme
-    }
+/**
+ * Light pages sit on [ColorScheme.surfaceContainerHigh], and Mochi's cards, tab bar, and bar
+ * buttons (which take [ColorScheme.surfaceContainerLowest]) on [ColorScheme.surfaceContainerLow]:
+ * white cards on the near-white background almost disappeared, and pure white looked harsh.
+ */
+fun kupassLightColorScheme(context: Context, dynamicColor: Boolean): ColorScheme {
+    val scheme =
+        if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            dynamicLightColorScheme(context)
+        } else {
+            lightScheme
+        }
+    return scheme.copy(
+        background = scheme.surfaceContainerHigh,
+        surfaceContainerLowest = scheme.surfaceContainerLow,
+    )
+}
 
 fun kupassDarkColorScheme(context: Context, dynamicColor: Boolean): ColorScheme =
     if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

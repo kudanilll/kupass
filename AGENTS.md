@@ -11,7 +11,7 @@ Kupass is an open-source (GPL-3.0) offline password manager for Android by **nie
 - Package: `com.nielcode.kupass`
 - Branch: `master` (main/default). Never code directly on `master`: every feature or fix gets its own branch
 - Version: `3.1.0` (versionCode `5`; release builds take versionCode from the tag), minSdk 27, compile SDK 37.2, target SDK 37
-- Stack: Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.2, Compose BOM 2026.11, Material 3, mochi-compose 0.3.0 (every screen), Navigation 3 (typed `@Serializable` keys), Lifecycle ViewModel, Room 2.8 + KSP, Kotlinx Serialization, Android Keystore (AES-GCM)
+- Stack: Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.2, Compose BOM 2026.11, Material 3, mochi-compose 0.3.0 (every screen) and mochi-icons 0.3.0 (tab bar icons), Navigation 3 (typed `@Serializable` keys), Lifecycle ViewModel, Room 2.8 + KSP, Kotlinx Serialization, Android Keystore (AES-GCM)
 - People: Danil (founder, lead software engineer at nielcode) owns product decisions.
 
 ## Architecture In One Glance

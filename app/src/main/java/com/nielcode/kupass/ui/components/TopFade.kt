@@ -20,7 +20,7 @@ private val TopFadeLength = 32.dp
  */
 @Composable
 fun TopFade(statusBar: Dp, modifier: Modifier = Modifier) {
-    val surface = MochiTheme.colorScheme.surface
+    val page = MochiTheme.colorScheme.background
     Box(
         modifier =
             modifier
@@ -28,8 +28,8 @@ fun TopFade(statusBar: Dp, modifier: Modifier = Modifier) {
                 .height(statusBar + TopFadeLength)
                 .background(
                     Brush.verticalGradient(
-                        0f to surface,
-                        0.5f to surface.copy(alpha = 0.8f),
+                        0f to page,
+                        0.5f to page.copy(alpha = 0.8f),
                         1f to Color.Transparent,
                     )
                 )

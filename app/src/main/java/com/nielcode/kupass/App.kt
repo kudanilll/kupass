@@ -9,9 +9,11 @@ import com.nielcode.kupass.data.CoreContainer
 import com.nielcode.kupass.data.CoreContainerProvider
 import com.nielcode.kupass.data.local.prefs.PreferenceManager
 import com.nielcode.kupass.di.AppContainer
+import com.nielcode.kupass.ui.components.MainTab
 import com.nielcode.kupass.ui.theme.AppearanceSettings
 import com.nielcode.kupass.utils.AppConfig
 import kotlinx.coroutines.launch
+import ui.feice.mochi.icons.MochiIonicons
 
 class App : Application(), CoreContainerProvider {
 
@@ -30,6 +32,9 @@ class App : Application(), CoreContainerProvider {
         container.applicationScope.launch {
             runCatching { container.passwordRepository.upgradeStoredFormat() }
         }
+        // Reads the mochi-icons data (about 600 KB) here instead of on the main thread in the first
+        // frame. exists() loads only that; preload() would also load the search catalog.
+        container.applicationScope.launch { MochiIonicons.exists(this@App, MainTab.Home.icon) }
 
         // Block screenshots for all Activities. Debug builds allow them for now, for development
         // (Danil, 2026-11-16; CONCERNS §1). Release builds always block them.

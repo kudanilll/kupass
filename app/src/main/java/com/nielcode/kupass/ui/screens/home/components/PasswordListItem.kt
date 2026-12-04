@@ -23,6 +23,9 @@ import ui.feice.mochi.theme.MochiTheme
 
 internal val AvatarSize = 40.dp
 
+/** The size SiteIconRepository decodes site icons for. */
+private val SiteIconSize = 28.dp
+
 /**
  * A vault row in a Mochi list card: the site icon (or the site's initial), title, and subtitle. A
  * site with several accounts shows their count and opens its own page.
@@ -62,21 +65,19 @@ fun PasswordListItem(
     )
 }
 
+/** The site icon as it is, or the site's initial in a circle when there is no icon. */
 @Composable
 private fun SiteAvatar(icon: ImageBitmap?, fallbackChar: String) {
     val colors = MochiTheme.colorScheme
     Box(
         modifier =
-            Modifier.fillMaxSize()
-                .clip(CircleShape)
-                .background(
-                    if (icon == null) colors.primaryContainer else colors.surfaceContainerHigh
-                ),
+            if (icon != null) Modifier.fillMaxSize()
+            else Modifier.fillMaxSize().clip(CircleShape).background(colors.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) {
             // Decorative: the title next to it names the site.
-            Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(SiteIconSize))
         } else {
             Text(
                 text = fallbackChar.uppercase(),

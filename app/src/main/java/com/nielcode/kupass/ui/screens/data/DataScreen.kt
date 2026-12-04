@@ -13,7 +13,6 @@ import com.nielcode.kupass.R
 import com.nielcode.kupass.ui.components.ListRow
 import com.nielcode.kupass.ui.components.ListSection
 import com.nielcode.kupass.ui.components.pageVerticalScroll
-import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.screens.pagerPageInsets
 
 @Composable
@@ -32,16 +31,16 @@ fun DataScreen(
                     .pageVerticalScroll()
                     .padding(top = 16.dp, bottom = 16.dp + contentPadding.calculateBottomPadding())
         ) {
-            ListSection(title = stringResource(R.string.data_export_import_title)) {
+            ListSection(title = stringResource(R.string.data_export_title)) {
                 ListRow(
-                    icon = KupassIcons.FileUpload,
                     title = stringResource(R.string.nav_export),
                     subtitle = stringResource(R.string.data_export_subtitle),
                     chevron = true,
                     onClick = onExportClick,
                 )
+            }
+            ListSection(title = stringResource(R.string.data_import_title)) {
                 ListRow(
-                    icon = KupassIcons.FileDownload,
                     title = stringResource(R.string.nav_import),
                     subtitle = stringResource(R.string.data_import_subtitle),
                     chevron = true,

@@ -12,7 +12,8 @@
     <string name="copied">Disalin ke papan klip</string>
 
     <!-- Data Screen -->
-    <string name="data_export_import_title">Ekspor &amp; Impor</string>
+    <string name="data_export_title">Ekspor</string>
+    <string name="data_import_title">Impor</string>
     <string name="data_export_subtitle">Cadangan .kupass yang dilindungi kata sandi</string>
     <string name="data_import_subtitle">Cadangan Kupass atau CSV Google Password Manager</string>
 

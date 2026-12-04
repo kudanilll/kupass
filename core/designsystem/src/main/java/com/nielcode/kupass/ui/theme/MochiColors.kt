@@ -9,8 +9,8 @@ import ui.feice.mochi.theme.defaultTextStyles
 
 /**
  * The Kupass colors for mochi-compose components, so they share its palette. Light grouped cards
- * stay [ColorScheme.surfaceContainerLowest] (white): the warmer surfaces nearly match the cream
- * background.
+ * take [ColorScheme.surfaceContainerLowest]; `kupassLightColorScheme` softens it from white and
+ * sets a darker page as the background.
  */
 internal fun ColorScheme.toMochi(): MochiColorScheme {
     val isDark = background.luminance() < 0.5f

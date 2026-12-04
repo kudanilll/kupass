@@ -286,7 +286,7 @@ private fun VaultSearchInput(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { closeSearch() }),
         modifier =
-            modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp).onFocusChanged {
+            modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp).onFocusChanged {
                 onActiveChange(it.hasFocus)
             },
     )
