@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
@@ -89,6 +90,7 @@ class PasswordGroupScreenTest {
         compose.onNodeWithText("bob").assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("bob").assertIsDisplayed()
-        compose.onNodeWithText("example.com").assertIsDisplayed()
+        // The large title and the bar's small title both carry the site name.
+        compose.onAllNodesWithText("example.com").onFirst().assertIsDisplayed()
     }
 }

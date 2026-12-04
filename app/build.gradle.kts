@@ -148,6 +148,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.material)
     implementation(libs.mochi.compose)
+    implementation(libs.mochi.icons)
     implementation(libs.play.services.oss.licenses)
     implementation(platform(libs.androidx.compose.bom))
     testImplementation(project(":core:testing"))

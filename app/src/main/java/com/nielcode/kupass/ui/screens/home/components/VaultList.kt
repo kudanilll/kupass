@@ -6,7 +6,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,44 +13,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberOverscrollEffect
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.db.PasswordEntity
@@ -64,8 +39,14 @@ import com.nielcode.kupass.ui.components.stretchWhenContentFits
 import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.screens.home.VaultGroup
 import com.nielcode.kupass.ui.screens.home.groupVault
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.list.mochiListSection
+import ui.feice.mochi.theme.MochiTheme
 
 private const val EMPTY_STATE_HEIGHT_FRACTION = 0.7f
+
+/** Space beside the Mochi card; the headline and search bar line up with it. */
+internal val ListSide = 16.dp
 
 /**
  * A shared list for site rows on Home and individual accounts on a site's page.
@@ -74,6 +55,8 @@ private const val EMPTY_STATE_HEIGHT_FRACTION = 0.7f
  * @param siteIcons icon loader, or null when site icons are turned off.
  * @param loading true while the vault is still being read; shows placeholder rows, not the empty
  *   state.
+ * @param contentPadding top: the status bar the list scrolls under (Home); bottom: the space below
+ *   the last row.
  */
 @Composable
 fun VaultList(
@@ -88,7 +71,6 @@ fun VaultList(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     siteIcons: SiteIcons? = null,
     onGroupClick: ((Long) -> Unit)? = null,
-    showHeadline: Boolean = true,
     visibleGroups: List<VaultGroup> = emptyList(),
     filteredPasswords: List<PasswordEntity> = passwords,
 ) {
@@ -104,6 +86,7 @@ fun VaultList(
             else groupVault(passwords)
         }
     val listState = rememberLazyListState()
+    val statusBar = contentPadding.calculateTopPadding()
     val scrolls = listState.canScrollForward || listState.canScrollBackward
     val overscroll = rememberOverscrollEffect()
     LaunchedEffect(searchActive) {
@@ -115,36 +98,37 @@ fun VaultList(
             state = listState,
             userScrollEnabled = scrolls,
             overscrollEffect = if (scrolls) overscroll else null,
-            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+            // Sides for the Mochi card; the headline and search bar line up with it. The top is
+            // the status bar on Home: the headline scrolls under it, behind the search bar's fade.
+            contentPadding =
+                PaddingValues(
+                    ListSide,
+                    statusBar,
+                    ListSide,
+                    contentPadding.calculateBottomPadding(),
+                ),
         ) {
             item(key = "headline", contentType = "headline") {
-                VaultHeadline(showHeadline && !searchActive)
+                VaultHeadline(!searchActive)
             }
             if (search != null)
-                stickyHeader(key = "search", contentType = "search") {
-                    VaultSearchBar(
-                        state = search,
-                        active = searchActive,
-                        onActiveChange = onSearchActiveChange,
-                    )
-                }
+                vaultSearchBar(search, searchActive, onSearchActiveChange, listState, statusBar)
             if (loading) {
                 item(key = "loading", contentType = "loading") { VaultListSkeleton() }
             } else if (matching.isEmpty()) {
                 item(key = "empty", contentType = "empty") {
                     VaultEmptyState(
                         query = query,
-                        accountList = !showHeadline,
                         modifier = Modifier.fillParentMaxHeight(EMPTY_STATE_HEIGHT_FRACTION),
                     )
                 }
             } else if (onGroupClick != null) {
                 groupRows(activeGroups, onGroupClick, onItemClick, onDeleteItem, siteIcons)
             } else {
-                accountRows(matching, onItemClick, onDeleteItem, siteIcons, !showHeadline)
+                accountRows(matching, onItemClick, onDeleteItem, siteIcons, accountList = false)
             }
         }
-        if (showHeadline) BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
+        BottomFade(modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -158,9 +142,9 @@ private fun VaultHeadline(visible: Boolean, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(R.string.headline),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth(0.8f).padding(start = 16.dp, top = 32.dp),
+            style = MochiTheme.textStyles.displaySmall,
+            color = MochiTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth(0.8f).padding(top = 32.dp),
         )
     }
 }
@@ -172,30 +156,71 @@ private fun LazyListScope.groupRows(
     onDelete: (PasswordEntity) -> Unit,
     siteIcons: SiteIcons?,
 ) {
-    items(groups, key = { it.key.lazyKey }, contentType = { "entry" }) { group ->
-        val account = group.accounts.first()
-        // Fade only: under the pinned search header, a placement animation fed back on itself when
-        // many rows appeared at once (clearing a search) and threw them off screen.
-        val rowAnimation = Modifier.animateItem(placementSpec = null)
-        if (group.accounts.size > 1) {
-            PasswordListItem(
-                title = account.siteName,
-                subtitle = group.key.value,
-                fallbackChar = account.siteName.firstOrNull()?.uppercase() ?: "?",
-                onClick = { onGroupClick(group.accounts.minOf { it.id }) },
-                icon = rememberSiteIcon(account, siteIcons),
-                accountCount = group.accounts.size,
-                modifier = rowAnimation,
-            )
-        } else {
-            SwipeToDeleteRow(
-                password = account,
-                siteIcons = siteIcons,
-                onClick = { onItemClick(account) },
-                onDelete = { onDelete(account) },
-                modifier = rowAnimation,
+    mochiListSection(key = "vault") {
+        // The interface method: Mochi's inline rows(items) is built for JVM 17, Kupass for 11.
+        rows(groups.size, key = { groups[it].key.lazyKey }, contentType = { "entry" }) {
+            GroupRow(
+                groups[it],
+                onGroupClick,
+                onItemClick,
+                onDelete,
+                siteIcons,
+                sectionRowShape(it, groups.size),
             )
         }
+    }
+}
+
+@Composable
+private fun GroupRow(
+    group: VaultGroup,
+    onGroupClick: (Long) -> Unit,
+    onItemClick: (PasswordEntity) -> Unit,
+    onDelete: (PasswordEntity) -> Unit,
+    siteIcons: SiteIcons?,
+    shape: Shape,
+) {
+    val account = group.accounts.first()
+    if (group.accounts.size > 1) {
+        PasswordListItem(
+            title = account.siteName,
+            subtitle = group.key.value,
+            fallbackChar = account.siteName.firstOrNull()?.uppercase() ?: "?",
+            onClick = { onGroupClick(group.accounts.minOf { it.id }) },
+            icon = rememberSiteIcon(account, siteIcons),
+            accountCount = group.accounts.size,
+        )
+    } else {
+        SwipeToDeleteRow(
+            password = account,
+            siteIcons = siteIcons,
+            onClick = { onItemClick(account) },
+            onDelete = { onDelete(account) },
+            shape = shape,
+        )
+    }
+}
+
+/** A site's accounts, for a page on Mochi's lazy scaffold. */
+internal fun LazyListScope.vaultAccounts(
+    accounts: List<PasswordEntity>,
+    loading: Boolean,
+    onItemClick: (PasswordEntity) -> Unit,
+    onDeleteItem: (PasswordEntity) -> Unit,
+    siteIcons: SiteIcons?,
+) {
+    if (loading) {
+        item(key = "loading", contentType = "loading") { VaultListSkeleton() }
+    } else if (accounts.isEmpty()) {
+        item(key = "empty", contentType = "empty") {
+            VaultEmptyState(
+                query = "",
+                accountList = true,
+                modifier = Modifier.fillParentMaxHeight(EMPTY_STATE_HEIGHT_FRACTION),
+            )
+        }
+    } else {
+        accountRows(accounts, onItemClick, onDeleteItem, siteIcons, accountList = true)
     }
 }
 
@@ -206,97 +231,18 @@ private fun LazyListScope.accountRows(
     siteIcons: SiteIcons?,
     accountList: Boolean,
 ) {
-    items(accounts, key = { "account:${it.id}" }, contentType = { "entry" }) { account ->
-        SwipeToDeleteRow(
-            password = account,
-            siteIcons = siteIcons,
-            onClick = { onItemClick(account) },
-            onDelete = { onDelete(account) },
-            modifier = Modifier.animateItem(),
-            accountList = accountList,
-        )
-    }
-}
-
-@Composable
-private fun VaultSearchBar(
-    state: TextFieldState,
-    active: Boolean,
-    onActiveChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val surface = MaterialTheme.colorScheme.surface
-    Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(surface, surface.copy(alpha = 0.7f), Color.Transparent)
-                    )
-                )
-                .padding(horizontal = 16.dp)
-    ) {
-        VaultSearchInput(state, active, onActiveChange)
-    }
-}
-
-@Composable
-private fun VaultSearchInput(
-    state: TextFieldState,
-    active: Boolean,
-    onActiveChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val closeSearch: () -> Unit = {
-        focusManager.clearFocus()
-        keyboard?.hide()
-    }
-    TextField(
-        state = state,
-        lineLimits = TextFieldLineLimits.SingleLine,
-        shape = CircleShape,
-        colors =
-            TextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-        placeholder = { Text(stringResource(R.string.search_hint)) },
-        leadingIcon = { Icon(KupassIcons.Search, contentDescription = null) },
-        trailingIcon = {
-            if (active || state.text.isNotEmpty()) {
-                VaultSearchAction(state = state, onClose = closeSearch)
-            }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { closeSearch() },
-        modifier =
-            modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp).onFocusChanged {
-                onActiveChange(it.isFocused)
-            },
-    )
-}
-
-@Composable
-private fun VaultSearchAction(
-    state: TextFieldState,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val hasText = state.text.isNotEmpty()
-    IconButton(
-        onClick = { if (hasText) state.clearText() else onClose() },
-        modifier = modifier,
-    ) {
-        Icon(
-            KupassIcons.Close,
-            contentDescription =
-                stringResource(if (hasText) R.string.search_clear else R.string.search_close),
-        )
+    mochiListSection(key = "accounts") {
+        rows(accounts.size, key = { "account:${accounts[it].id}" }, contentType = { "entry" }) {
+            val account = accounts[it]
+            SwipeToDeleteRow(
+                password = account,
+                siteIcons = siteIcons,
+                onClick = { onItemClick(account) },
+                onDelete = { onDelete(account) },
+                shape = sectionRowShape(it, accounts.size),
+                accountList = accountList,
+            )
+        }
     }
 }
 
@@ -330,72 +276,9 @@ private fun VaultEmptyState(
     }
 }
 
-/** A vault row. A rightward swipe asks for confirmation (via [onDelete]) and resets. */
-@Composable
-private fun SwipeToDeleteRow(
-    password: PasswordEntity,
-    siteIcons: SiteIcons?,
-    onClick: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
-    accountList: Boolean = false,
-) {
-    var offset by remember(password.id) { mutableFloatStateOf(0f) }
-    val delete by rememberUpdatedState(onDelete)
-    val deleteLabel = stringResource(R.string.button_delete)
-    Box(
-        modifier =
-            modifier
-                .clipToBounds()
-                .rightwardDeleteGesture(
-                    password.id,
-                    onOffsetChange = { offset = it },
-                    onDelete = { delete() },
-                )
-    ) {
-        if (offset > 0f) {
-            Box(
-                modifier =
-                    Modifier.matchParentSize()
-                        .padding(vertical = 2.dp)
-                        .background(MaterialTheme.colorScheme.errorContainer),
-                contentAlignment = AbsoluteAlignment.CenterLeft,
-            ) {
-                Icon(
-                    KupassIcons.Delete,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
-        }
-        PasswordListItem(
-            title =
-                if (accountList) password.username.ifBlank { password.siteName }
-                else password.siteName,
-            subtitle =
-                if (accountList) password.url else password.username.ifBlank { password.url },
-            fallbackChar = password.siteName.firstOrNull()?.uppercase() ?: "?",
-            onClick = onClick,
-            icon = rememberSiteIcon(password, siteIcons),
-            modifier =
-                Modifier.graphicsLayer { translationX = offset }
-                    .semantics {
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(deleteLabel) {
-                                    delete()
-                                    true
-                                }
-                            )
-                    },
-        )
-    }
-}
-
 /** The row's site icon: from memory right away, otherwise loaded in the background. */
 @Composable
-private fun rememberSiteIcon(password: PasswordEntity, siteIcons: SiteIcons?): ImageBitmap? {
+internal fun rememberSiteIcon(password: PasswordEntity, siteIcons: SiteIcons?): ImageBitmap? {
     val domain =
         remember(password.url, password.siteName) { siteDomainOf(password.url, password.siteName) }
     val icon by

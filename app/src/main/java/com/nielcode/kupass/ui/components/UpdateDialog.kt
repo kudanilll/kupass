@@ -1,20 +1,23 @@
 package com.nielcode.kupass.ui.components
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.nielcode.kupass.R
 import com.nielcode.kupass.update.UpdateState
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+import ui.feice.mochi.basic.MochiActivityIndicator
+import ui.feice.mochi.basic.MochiDialog
+import ui.feice.mochi.basic.MochiDialogAction
+import ui.feice.mochi.basic.MochiDialogActionRole
+import ui.feice.mochi.basic.MochiProgressBar
 
 private const val PERCENT = 100f
 
@@ -118,28 +121,47 @@ fun UpdateDialog(
     val text =
         if (content.namesVersion) stringResource(content.text, update.version.toString())
         else stringResource(content.text)
-    AlertDialog(
-        onDismissRequest = { run(content.onDismissRequest) },
+    val guard = rememberDialogButtonGuard()
+    MochiDialog(
+        visible = true,
+        onDismissRequest = guard.onDismiss { run(content.onDismissRequest) },
         modifier = modifier,
-        properties = DialogProperties(dismissOnClickOutside = content.progress == null),
-        title = { Text(stringResource(content.title)) },
-        text = {
-            Column {
-                Text(text)
-                val indicator = Modifier.fillMaxWidth().padding(top = 16.dp)
-                when {
-                    content.progress != null ->
-                        LinearProgressIndicator({ content.progress }, indicator)
-                    content.busy -> LinearProgressIndicator(indicator)
-                }
-            }
-        },
-        confirmButton = { content.confirm?.let { UpdateTextButton(it, run) } },
-        dismissButton = content.dismiss?.let { { UpdateTextButton(it, run) } },
+        title = stringResource(content.title),
+        message = text,
+        dismissOnOutsideTap = content.progress == null,
+        actions = content.actions(guard, run),
+        content = content.indicator(),
     )
 }
 
 @Composable
-private fun UpdateTextButton(button: UpdateButton, run: (UpdateAction) -> Unit) {
-    TextButton(onClick = { run(button.action) }) { Text(stringResource(button.label)) }
-}
+private fun UpdateDialogContent.actions(
+    guard: DialogButtonGuard,
+    run: (UpdateAction) -> Unit,
+): ImmutableList<MochiDialogAction> =
+    listOfNotNull(
+            dismiss?.let { guard.action(stringResource(it.label)) { run(it.action) } },
+            confirm?.let {
+                val role =
+                    if (it.action == UpdateAction.Cancel) MochiDialogActionRole.Cancel
+                    else MochiDialogActionRole.Primary
+                guard.action(stringResource(it.label), role) { run(it.action) }
+            },
+        )
+        .toImmutableList()
+
+/** A bar while the download reports progress, a spinner while it can't. */
+private fun UpdateDialogContent.indicator(): (@Composable ColumnScope.() -> Unit)? =
+    when {
+        progress != null -> {
+            { MochiProgressBar(progress, Modifier.fillMaxWidth()) }
+        }
+        busy -> {
+            {
+                MochiActivityIndicator(
+                    Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp)
+                )
+            }
+        }
+        else -> null
+    }

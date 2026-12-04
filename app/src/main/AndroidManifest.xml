@@ -32,6 +32,12 @@
             </intent-filter>
         </activity>
         <receiver android:name=".update.UpdateInstallReceiver" android:exported="false" />
+        <!-- The library's own theme, plus the app's push animation (see Theme.Kupass.Licenses). -->
+        <activity
+            android:name="com.google.android.gms.oss.licenses.v2.OssLicensesMenuActivity"
+            android:theme="@style/Theme.Kupass.Licenses"
+            tools:replace="android:theme"
+        />
     </application>
 
 </manifest>

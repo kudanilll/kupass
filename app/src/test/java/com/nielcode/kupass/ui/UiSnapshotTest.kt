@@ -12,8 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
@@ -184,11 +185,24 @@ class UiSnapshotTest {
         }
         val dir = File("build/ui-snapshots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use {
-            (if (dialog) compose.onNode(isDialog()) else compose.onRoot())
+            (if (dialog) dialogRoot() else compose.onRoot())
                 .captureToImage()
                 .asAndroidBitmap()
                 .compress(Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    /**
+     * Mochi draws a dialog in a view of its own on the decor view, and the page root holding only
+     * the dialog is empty, so the dialog is the larger root.
+     */
+    private fun dialogRoot(): SemanticsNodeInteraction {
+        val roots = compose.onAllNodes(isRoot())
+        val largest =
+            roots.fetchSemanticsNodes().withIndex().maxBy { (_, node) ->
+                node.size.width * node.size.height
+            }
+        return roots[largest.index]
     }
 
     /** Solid squares stand in for fetched icons; entries without a domain keep their initial. */

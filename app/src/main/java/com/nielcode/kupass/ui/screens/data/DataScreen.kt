@@ -1,23 +1,26 @@
 package com.nielcode.kupass.ui.screens.data
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
-import com.nielcode.kupass.ui.components.SectionHeader
-import com.nielcode.kupass.ui.components.SectionItem
+import com.nielcode.kupass.ui.components.ListRow
+import com.nielcode.kupass.ui.components.ListSection
+import com.nielcode.kupass.ui.components.TopFade
 import com.nielcode.kupass.ui.components.pageVerticalScroll
-import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.screens.pagerPageInsets
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataScreen(
     onExportClick: () -> Unit,
@@ -27,27 +30,45 @@ fun DataScreen(
 ) {
     Scaffold(modifier = modifier.fillMaxSize(), contentWindowInsets = pagerPageInsets()) {
         innerPadding ->
-        Column(
+        val layoutDirection = LocalLayoutDirection.current
+        val statusBar = innerPadding.calculateTopPadding()
+        Box(
             modifier =
                 Modifier.fillMaxSize()
-                    .padding(innerPadding)
-                    .pageVerticalScroll()
-                    .padding(top = 16.dp, bottom = 16.dp + contentPadding.calculateBottomPadding())
+                    .padding(
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection),
+                    )
         ) {
-            SectionHeader(title = stringResource(R.string.data_export_import_title))
-            SectionItem(
-                icon = KupassIcons.FileUpload,
-                title = stringResource(R.string.nav_export),
-                subtitle = stringResource(R.string.data_export_subtitle),
-                onClick = onExportClick,
-            )
-
-            SectionItem(
-                icon = KupassIcons.FileDownload,
-                title = stringResource(R.string.nav_import),
-                subtitle = stringResource(R.string.data_import_subtitle),
-                onClick = onImportClick,
-            )
+            Column(
+                modifier =
+                    Modifier.fillMaxSize()
+                        .pageVerticalScroll()
+                        // Inside the scroll, as on Settings: the content scrolls under the status
+                        // bar.
+                        .padding(
+                            top = statusBar + 16.dp,
+                            bottom = 16.dp + contentPadding.calculateBottomPadding(),
+                        )
+            ) {
+                ListSection(title = stringResource(R.string.data_export_title)) {
+                    ListRow(
+                        title = stringResource(R.string.nav_export),
+                        subtitle = stringResource(R.string.data_export_subtitle),
+                        chevron = true,
+                        onClick = onExportClick,
+                    )
+                }
+                ListSection(title = stringResource(R.string.data_import_title)) {
+                    ListRow(
+                        title = stringResource(R.string.nav_import),
+                        subtitle = stringResource(R.string.data_import_subtitle),
+                        chevron = true,
+                        onClick = onImportClick,
+                    )
+                }
+            }
+            TopFade(statusBar = statusBar, modifier = Modifier.align(Alignment.TopCenter))
         }
     }
 }

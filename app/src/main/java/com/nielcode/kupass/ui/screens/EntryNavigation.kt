@@ -1,29 +1,32 @@
 package com.nielcode.kupass.ui.screens
 
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
-import androidx.navigation3.runtime.metadata
 import androidx.navigation3.runtime.serialization.NavBackStackSerializer
-import androidx.navigation3.ui.NavDisplay
 import com.nielcode.kupass.security.EntryAuthenticationViewModel
 import com.nielcode.kupass.security.EntryAuthenticationViewModel.Action
 import com.nielcode.kupass.ui.screens.detail.PasswordDetailScreen
 import com.nielcode.kupass.ui.screens.editor.PasswordEditorScreen
 import com.nielcode.kupass.ui.screens.lock.LockScreen
 import java.util.UUID
+import kotlin.math.roundToInt
 import kotlinx.serialization.serializer
 
 internal const val SCREEN_TRANSITION_MILLIS = 400
@@ -59,6 +62,9 @@ internal class AppNavigator(
         reportDestination()
     }
 
+    /** False once [route] is popped, while its page still slides out. */
+    fun contains(route: Route): Boolean = route in backStack
+
     /** Also called once for a restored back stack. */
     fun reportDestination() {
         authentication.setDestination(current.entryId, current.protectedAccountId())
@@ -82,13 +88,14 @@ internal fun EntryProviderScope<Route>.accountEntries(
         authentication.cancelPending()
         navigator.goBack()
     }
-    entry<PasswordDetail>(clazzContentKey = { it.entryId }, metadata = FullScreen) { route ->
+    entry<PasswordDetail>(clazzContentKey = { it.entryId }) { route ->
         AccountDestination(
             entryId = route.entryId,
             accountId = route.passwordId,
             authentication = authentication,
             onOpenSecuritySettings = onOpenSecuritySettings,
             onCancel = cancel,
+            leaving = !navigator.contains(route),
         ) {
             PasswordDetailScreen(
                 passwordId = route.passwordId,
@@ -101,7 +108,7 @@ internal fun EntryProviderScope<Route>.accountEntries(
             )
         }
     }
-    entry<PasswordEditor>(clazzContentKey = { it.entryId }, metadata = FullScreen) { route ->
+    entry<PasswordEditor>(clazzContentKey = { it.entryId }) { route ->
         if (route.passwordId <= 0) {
             PasswordEditorScreen(passwordId = route.passwordId, onNavigateBack = navigator::goBack)
         } else {
@@ -111,6 +118,7 @@ internal fun EntryProviderScope<Route>.accountEntries(
                 authentication = authentication,
                 onOpenSecuritySettings = onOpenSecuritySettings,
                 onCancel = cancel,
+                leaving = !navigator.contains(route),
             ) {
                 PasswordEditorScreen(
                     passwordId = route.passwordId,
@@ -121,7 +129,13 @@ internal fun EntryProviderScope<Route>.accountEntries(
     }
 }
 
-/** Invoke protected screen content, including its default ViewModel, only inside a valid grant. */
+/**
+ * Invoke protected screen content, including its default ViewModel, only inside a valid grant.
+ *
+ * Leaving the entry ends its grant at once, but a popped page still slides out for a moment. While
+ * [leaving], it keeps what it showed when it was popped, so going back never flashes the lock
+ * screen; a page that was already locked stays locked.
+ */
 @Composable
 internal fun AccountDestination(
     entryId: String,
@@ -130,11 +144,15 @@ internal fun AccountDestination(
     onOpenSecuritySettings: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    leaving: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val state by authentication.state.collectAsStateWithLifecycle()
+    val granted = state.grants[entryId] == accountId && authentication.canRead(entryId, accountId)
+    val shownBeforePop = remember { ShownBeforePop() }
+    SideEffect { if (!leaving) shownBeforePop.granted = granted }
     Box(modifier = modifier.fillMaxSize()) {
-        if (state.grants[entryId] == accountId && authentication.canRead(entryId, accountId)) {
+        if (granted || (leaving && shownBeforePop.granted)) {
             content()
         } else {
             LockScreen(
@@ -147,26 +165,35 @@ internal fun AccountDestination(
     }
 }
 
-// The app's only screen transitions: public pages cross-fade, and account pages slide up over
-// them and slide back down when popped.
+/** Not state: it only records what the last composition before the pop showed. */
+private class ShownBeforePop(var granted: Boolean = false)
 
-/** Public pages: Home and the account list of a site. */
-internal fun crossFade(): ContentTransform =
-    fadeIn(tween(SCREEN_TRANSITION_MILLIS)) togetherWith fadeOut(tween(SCREEN_TRANSITION_MILLIS))
+// Every page change is an iOS push, like UINavigationController: the new page slides in from the
+// right edge while the page under it drifts a third of the way left and dims; popping, by button or
+// back gesture, reverses it. One critically damped spring, the one Mochi's own push uses.
 
-private fun slideUp(): ContentTransform =
-    (slideInVertically(tween(SCREEN_TRANSITION_MILLIS, easing = FastOutSlowInEasing)) { it } +
-        fadeIn(tween(SCREEN_TRANSITION_MILLIS))) togetherWith
-        fadeOut(tween(SCREEN_TRANSITION_MILLIS))
+private const val UNDER_SHIFT = 0.3f
 
-private fun slideDown(): ContentTransform =
-    fadeIn(tween(SCREEN_TRANSITION_MILLIS)) togetherWith
-        (slideOutVertically(tween(SCREEN_TRANSITION_MILLIS, easing = FastOutSlowInEasing)) { it } +
-            fadeOut(tween(SCREEN_TRANSITION_MILLIS)))
+/** The page underneath fades toward NavDisplay's black backdrop, which dims it. */
+private const val UNDER_ALPHA = 0.85f
 
-/** Account detail and editor. */
-private val FullScreen = metadata {
-    put(NavDisplay.TransitionKey) { slideUp() }
-    put(NavDisplay.PopTransitionKey) { slideDown() }
-    put(NavDisplay.PredictivePopTransitionKey) { slideDown() }
-}
+/** Mochi's page spring: critically damped, a 0.42 s response. */
+private const val PAGE_STIFFNESS = 224f
+
+private val SlideSpring =
+    spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = PAGE_STIFFNESS,
+        visibilityThreshold = IntOffset.VisibilityThreshold,
+    )
+private val DimSpring = spring<Float>(Spring.DampingRatioNoBouncy, PAGE_STIFFNESS)
+
+private fun underOffset(width: Int): Int = -(width * UNDER_SHIFT).roundToInt()
+
+internal fun push(): ContentTransform =
+    slideInHorizontally(SlideSpring) { it } togetherWith
+        (slideOutHorizontally(SlideSpring, ::underOffset) + fadeOut(DimSpring, UNDER_ALPHA))
+
+internal fun pop(): ContentTransform =
+    (slideInHorizontally(SlideSpring, ::underOffset) + fadeIn(DimSpring, UNDER_ALPHA)) togetherWith
+        slideOutHorizontally(SlideSpring) { it }

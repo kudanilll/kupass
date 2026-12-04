@@ -1,13 +1,13 @@
 package com.nielcode.kupass.ui.components
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nielcode.kupass.R
+import kotlinx.collections.immutable.persistentListOf
+import ui.feice.mochi.basic.MochiDialog
+import ui.feice.mochi.basic.MochiDialogAction
+import ui.feice.mochi.basic.MochiDialogActionRole
 
 /** Confirmation before a vault entry is deleted, so a swipe or tap can't destroy it by accident. */
 @Composable
@@ -17,21 +17,24 @@ fun DeletePasswordDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AlertDialog(
+    MochiDialog(
+        visible = true,
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = { Text(stringResource(R.string.dialog_title_delete)) },
-        text = { Text("${stringResource(R.string.dialog_message_delete)} \"$siteName\"?") },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
+        title = stringResource(R.string.dialog_title_delete),
+        message = "${stringResource(R.string.dialog_message_delete)} \"$siteName\"?",
+        actions =
+            persistentListOf(
+                MochiDialogAction(
+                    stringResource(R.string.button_cancel),
+                    MochiDialogActionRole.Cancel,
+                    onClick = onDismiss,
+                ),
+                MochiDialogAction(
                     stringResource(R.string.button_delete),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
-        },
+                    MochiDialogActionRole.Destructive,
+                    onClick = onConfirm,
+                ),
+            ),
     )
 }

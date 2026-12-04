@@ -5,13 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,8 +17,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
+import com.nielcode.kupass.ui.components.mergeButtonLabel
+import com.nielcode.kupass.ui.components.rememberDialogButtonGuard
 import com.nielcode.kupass.ui.components.stretchWhenContentFits
 import com.nielcode.kupass.ui.icons.KupassIcons
+import kotlinx.collections.immutable.persistentListOf
+import ui.feice.mochi.basic.MochiButton
+import ui.feice.mochi.basic.MochiButtonStyle
+import ui.feice.mochi.basic.MochiDialog
+import ui.feice.mochi.basic.MochiDialogActionRole
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.theme.LocalContentColor
+import ui.feice.mochi.theme.MochiTheme
 
 /**
  * Shown only instead of a protected destination. No entry data is composed here.
@@ -60,7 +65,7 @@ fun LockScreen(
             Icon(
                 imageVector = KupassIcons.Lock,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MochiTheme.colorScheme.primary,
                 modifier = Modifier.size(64.dp),
             )
             Text(
@@ -68,8 +73,7 @@ fun LockScreen(
                     stringResource(
                         if (deviceSecure) R.string.lock_title else R.string.lock_no_credential_title
                     ),
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
+                style = MochiTheme.textStyles.headlineSmall.copy(textAlign = TextAlign.Center),
             )
             Text(
                 text =
@@ -77,25 +81,52 @@ fun LockScreen(
                         if (deviceSecure) R.string.lock_message
                         else R.string.lock_no_credential_message
                     ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+                style = MochiTheme.textStyles.subhead.copy(textAlign = TextAlign.Center),
+                color = MochiTheme.colorScheme.onSurfaceVariant,
             )
-            if (deviceSecure) {
-                Button(onClick = onUnlock) {
-                    Icon(
-                        KupassIcons.LockOpen,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp),
-                    )
-                    Text(stringResource(R.string.lock_button_unlock))
-                }
-            } else {
-                Button(onClick = onOpenSecuritySettings) {
-                    Text(stringResource(R.string.lock_open_settings))
-                }
+            LockActions(deviceSecure, onUnlock, onOpenSecuritySettings, onCancel)
+        }
+    }
+}
+
+/** Unlock (or open the device's security settings) and cancel, spaced like the rest of the page. */
+@Composable
+private fun LockActions(
+    deviceSecure: Boolean,
+    onUnlock: () -> Unit,
+    onOpenSecuritySettings: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (deviceSecure) {
+            MochiButton(onClick = onUnlock, modifier = Modifier.mergeButtonLabel()) {
+                Icon(
+                    KupassIcons.LockOpen,
+                    contentDescription = null,
+                    tint = LocalContentColor.current,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+                Text(stringResource(R.string.lock_button_unlock))
             }
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.button_cancel)) }
+        } else {
+            MochiButton(
+                onClick = onOpenSecuritySettings,
+                modifier = Modifier.mergeButtonLabel(),
+            ) {
+                Text(stringResource(R.string.lock_open_settings))
+            }
+        }
+        MochiButton(
+            onClick = onCancel,
+            modifier = Modifier.mergeButtonLabel(),
+            style = MochiButtonStyle.Text,
+        ) {
+            Text(stringResource(R.string.button_cancel))
         }
     }
 }
@@ -109,19 +140,24 @@ fun SensitiveActionGuidance(
     onOpenSecuritySettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (visible) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.lock_no_credential_title)) },
-            text = { Text(stringResource(R.string.lock_no_credential_message)) },
-            confirmButton = {
-                TextButton(onClick = onOpenSecuritySettings) {
-                    Text(stringResource(R.string.lock_open_settings))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
-            },
-        )
-    }
+    val guard = rememberDialogButtonGuard()
+    MochiDialog(
+        visible = visible,
+        onDismissRequest = guard.onDismiss(onDismiss),
+        title = stringResource(R.string.lock_no_credential_title),
+        message = stringResource(R.string.lock_no_credential_message),
+        actions =
+            persistentListOf(
+                guard.action(
+                    stringResource(R.string.button_cancel),
+                    MochiDialogActionRole.Cancel,
+                    onClick = onDismiss,
+                ),
+                guard.action(
+                    stringResource(R.string.lock_open_settings),
+                    MochiDialogActionRole.Primary,
+                    onClick = onOpenSecuritySettings,
+                ),
+            ),
+    )
 }

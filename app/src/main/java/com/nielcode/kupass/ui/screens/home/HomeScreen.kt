@@ -2,7 +2,6 @@ package com.nielcode.kupass.ui.screens.home
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -58,9 +57,12 @@ fun HomeScreen(
             onSearchActiveChange = { isSearchActive = it },
             onItemClick = { onNavigateToDetail(it.id) },
             onDeleteItem = { passwordToDelete = it },
-            modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
             loading = loading,
-            contentPadding = contentPadding,
+            contentPadding =
+                PaddingValues(
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = contentPadding.calculateBottomPadding(),
+                ),
             siteIcons = siteIcons,
             onGroupClick = onNavigateToGroup,
             visibleGroups = visibleGroups,

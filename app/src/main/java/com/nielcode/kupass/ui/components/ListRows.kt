@@ -1,23 +1,25 @@
-package com.nielcode.kupass.ui.screens.settings
+package com.nielcode.kupass.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
-import com.nielcode.kupass.ui.components.SectionHeader
 import kotlinx.collections.immutable.ImmutableList
 import ui.feice.mochi.basic.MochiSwitch
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.list.LocalMochiListSupportingTextGap
 import ui.feice.mochi.list.MochiListColors
 import ui.feice.mochi.list.MochiListDefaults
+import ui.feice.mochi.list.MochiListLeadingStyle
 import ui.feice.mochi.list.MochiListPickerRow
 import ui.feice.mochi.list.MochiListRow
 import ui.feice.mochi.list.MochiListSection
@@ -26,9 +28,9 @@ import ui.feice.mochi.theme.MochiTheme
 /** Space Mochi puts between a row's title and its title-trailing slot. */
 private val TitleTrailingGap = 8.dp
 
-/** A Mochi card under a Kupass section title, as on the other pages. */
+/** A Mochi card of rows under a Kupass section title. */
 @Composable
-internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
+internal fun ListSection(title: String, content: @Composable () -> Unit) {
     SectionHeader(title = title)
     MochiListSection(modifier = Modifier.padding(horizontal = 16.dp), content = content)
 }
@@ -39,13 +41,14 @@ internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
  * title; Mochi still draws the press highlight and divider and reads it as one button.
  */
 @Composable
-internal fun SettingsRow(
+internal fun ListRow(
     title: String,
     onClick: (() -> Unit)?,
     subtitle: String? = null,
     enabled: Boolean = true,
     chevron: Boolean = false,
     loading: Boolean = false,
+    icon: ImageVector? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = MochiListDefaults.colors()
@@ -56,6 +59,14 @@ internal fun SettingsRow(
         chevron = chevron,
         loading = loading,
         colors = colors,
+        leading =
+            icon?.let {
+                {
+                    // Decorative: the title is read instead.
+                    Icon(it, contentDescription = null, tint = colors.accent)
+                }
+            },
+        leadingStyle = MochiListLeadingStyle.Symbol,
         trailing = trailing,
         titleTrailing = { RowText(title = title, subtitle = subtitle, colors = colors) },
     )
@@ -70,7 +81,7 @@ internal fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
 ) {
-    SettingsRow(
+    ListRow(
         title = title,
         subtitle = subtitle,
         onClick = { onCheckedChange(!checked) },
@@ -79,9 +90,9 @@ internal fun SwitchRow(
     )
 }
 
-/** Mochi's menu picker row, with the title wrapping like [SettingsRow]'s. */
+/** Mochi's menu picker row, with the title wrapping like [ListRow]'s. */
 @Composable
-internal fun SettingsPickerRow(
+internal fun PickerRow(
     title: String,
     options: ImmutableList<String>,
     selectedIndex: Int,

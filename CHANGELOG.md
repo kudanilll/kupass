@@ -52,7 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the build toolchain to the latest stable releases: Android Gradle Plugin 9.5.1, Gradle 9.9.1 (checksum-verified wrapper), Kotlin 2.4.21 (Compose compiler and serialization plugin), and KSP 2.3.13.
 - Updated development tooling: Spotless 8.11.0, Compose detekt rules 0.6.8, and the SHA-pinned upload-artifact action 7.0.2.
 - Updated libraries: Compose BOM 2026.09.00, Room 2.8.5, OSS Licenses 17.5.2 (plugin 0.13.0), kotlinx.coroutines 1.11.0, AndroidX Annotation 1.11.0, and Robolectric 4.18-beta-1 (Android 17 / API 37 support for tests).
-- Navigation now uses Jetpack Navigation 3 (1.2.1). Account details and the editor slide up when they open and slide back down when they close or when you use the back gesture. Home and the account list of a site cross-fade.
+- Navigation now uses Jetpack Navigation 3 (1.2.1). A new page slides in from the right, like on iOS, while the page under it drifts left and dims. Closing it, by the back button or the back gesture, slides it back out. The license pages in Settings open and close the same way, and swiping between Vault, Data, and Settings is unchanged.
 - Kupass draws its own set of the icons it uses instead of including the whole Material icons library, so the release APK is smaller (about 3.7 MB).
 - AppCompat 1.8.0 and Material Components 1.14.0 are now declared explicitly instead of arriving transitively.
 - Redesigned bottom navigation: smoother spring animations, Material 3 tonal colors, and shadows on the navigation bar and the add button.
@@ -70,6 +70,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lookalike characters, Offer to save logins, and Dynamic colors in Settings are switches you flip in place instead of Enable/Disable dialogs.
 - Turning dynamic colors on or off recolors Kupass at once, without a restart.
 - Settings has a new look built with mochi-compose: rounded cards without icons under the usual section titles, shorter text, and menus for language, auto-lock, and theme. Row text wraps at large font sizes instead of being cut off, and the page scrolls under a transparent status bar with a fade at the top, like the one at the bottom.
+- Every other screen now uses the same mochi-compose look: rounded cards for the vault and account lists, a floating tab bar, Mochi title bars, buttons, text fields, menus, and dialogs on the detail, editor, lock, backup, and update screens, and in the autofill account list. TalkBack now names the copy buttons on the detail page, for example "Copy Username".
+- In the light theme, pages and the splash screen use a darker tone and the cards a soft cream in place of white, so the cards stand out without glare. The tab bar uses Mochi's icons, filled for the open tab, and glides to the center when the add button hides. Site icons in the vault list have no circle behind them, the search field is solid so rows no longer show through it, and Data shows Export and Import as separate sections.
+- The vault and Data pages scroll under the status bar the way Settings does. The vault headline fades out beneath it, and the search bar stops just below it while the list scrolls.
+- The account list of a site, account details, and the editor have a large title like iOS, in the same style as the vault's headline and always on one line: a long title shrinks to fit. It fades into a lower title bar as the content scrolls under it, and the content bounces at the ends. Each detail and editor field sits in its own card under its name, the way Settings looks. In the editor, an eye button inside the password field shows or hides it, and a row below generates one. TalkBack reads the eye button as "Hide password" while the password is shown.
 - Settings › Kupass opens the Kupass website, kupass.nielcode.com, instead of the GitHub repository.
 - A new app icon: the dotted key from the splash screen, white on the Kupass primary green. Android 13 and later can tint it with the other themed icons.
 - On Android 12 and later the splash key draws itself dot by dot, from the ring to the teeth, in 0.8 seconds. When Kupass is ready sooner, the splash screen waits for the whole key.
@@ -81,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Going back from an account's details or editor sometimes showed the lock screen on the page as it slid away. The page now keeps what it showed until it is gone.
 - On Android 12 and later, the splash screen used the phone's light or dark mode even when Settings › Theme chose the other one.
 - On the Data page, swiping to Vault or Settings stopped working after one drag up or down, and the page never stretched at its edges.
 - On Xiaomi phones with MIUI, a light bar covered the gesture navigation area in the light theme.

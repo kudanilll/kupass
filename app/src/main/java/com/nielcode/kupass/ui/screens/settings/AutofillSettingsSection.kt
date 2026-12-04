@@ -23,6 +23,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.nielcode.kupass.R
 import com.nielcode.kupass.autofill.AutofillSettings
 import com.nielcode.kupass.autofill.BrowserSettings
+import com.nielcode.kupass.ui.components.ListRow
+import com.nielcode.kupass.ui.components.ListSection
+import com.nielcode.kupass.ui.components.SwitchRow
 import kotlinx.collections.immutable.persistentListOf
 import ui.feice.mochi.basic.MochiDialog
 import ui.feice.mochi.basic.MochiDialogAction
@@ -48,7 +51,7 @@ internal fun AutofillSection(
         browser = AutofillSettings.browserSettings(context)
         onPauseOrDispose {}
     }
-    SettingsSection(title = stringResource(R.string.settings_autofill)) {
+    ListSection(title = stringResource(R.string.settings_autofill)) {
         AutofillServiceItem(
             enabled = serviceEnabled,
             onOpenPicker = {
@@ -94,7 +97,7 @@ internal fun AutofillServiceItem(
     onDisable: () -> Unit,
 ) {
     var confirmOff by rememberSaveable { mutableStateOf(false) }
-    SettingsRow(
+    ListRow(
         title = stringResource(R.string.settings_autofill_service),
         subtitle =
             stringResource(

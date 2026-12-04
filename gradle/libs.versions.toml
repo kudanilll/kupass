@@ -67,6 +67,7 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 mochi-compose = { group = "io.github.feice11", name = "mochi-compose", version.ref = "mochiCompose" }
+mochi-icons = { group = "io.github.feice11", name = "mochi-icons", version.ref = "mochiCompose" }
 play-services-oss-licenses = { group = "com.google.android.gms", name = "play-services-oss-licenses", version.ref = "playServicesOssLicenses" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 

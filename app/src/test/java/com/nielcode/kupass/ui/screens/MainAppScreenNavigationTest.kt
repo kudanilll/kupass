@@ -29,7 +29,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /** The real NavDisplay wiring: saved back stack, entry IDs, and the grant gate. */
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.LEGACY)
+// The tab bar's mochi-icons read an ALPHA_8 bitmap, which legacy graphics can't.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class MainAppScreenNavigationTest {
     @get:Rule(order = 0)

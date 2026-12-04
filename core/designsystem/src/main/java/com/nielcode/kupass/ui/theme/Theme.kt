@@ -10,7 +10,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import ui.feice.mochi.theme.MochiTheme
 
 private val lightScheme =
     lightColorScheme(
@@ -90,12 +92,23 @@ private val darkScheme =
         surfaceContainerHighest = surfaceContainerHighestDark,
     )
 
-fun kupassLightColorScheme(context: Context, dynamicColor: Boolean): ColorScheme =
-    if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        dynamicLightColorScheme(context)
-    } else {
-        lightScheme
-    }
+/**
+ * Light pages sit on [ColorScheme.surfaceContainerHigh], and Mochi's cards, tab bar, and bar
+ * buttons (which take [ColorScheme.surfaceContainerLowest]) on [ColorScheme.surfaceContainerLow]:
+ * white cards on the near-white background almost disappeared, and pure white looked harsh.
+ */
+fun kupassLightColorScheme(context: Context, dynamicColor: Boolean): ColorScheme {
+    val scheme =
+        if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            dynamicLightColorScheme(context)
+        } else {
+            lightScheme
+        }
+    return scheme.copy(
+        background = scheme.surfaceContainerHigh,
+        surfaceContainerLowest = scheme.surfaceContainerLow,
+    )
+}
 
 fun kupassDarkColorScheme(context: Context, dynamicColor: Boolean): ColorScheme =
     if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -116,5 +129,14 @@ fun KupassTheme(
         if (darkTheme) kupassDarkColorScheme(context, dynamicColor)
         else kupassLightColorScheme(context, dynamicColor)
 
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = Typography) {
+        val textStyles = remember { kupassMochiTextStyles() }
+        // Kupass sets the system bars itself; Mochi only draws the components.
+        MochiTheme(
+            colors = colorScheme.toMochi(),
+            textStyles = textStyles,
+            systemBarAppearance = false,
+            content = content,
+        )
+    }
 }

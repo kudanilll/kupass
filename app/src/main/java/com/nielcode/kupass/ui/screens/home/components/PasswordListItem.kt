@@ -3,33 +3,33 @@ package com.nielcode.kupass.ui.screens.home.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
+import ui.feice.mochi.basic.MochiBadge
+import ui.feice.mochi.basic.Text
+import ui.feice.mochi.list.MochiListRow
+import ui.feice.mochi.theme.MochiTheme
 
-/** A vault row: the site icon (or the site's initial), title, and subtitle. */
-@OptIn(ExperimentalMaterial3Api::class)
+internal val AvatarSize = 40.dp
+
+/** The size SiteIconRepository decodes site icons for. */
+private val SiteIconSize = 28.dp
+
+/**
+ * A vault row in a Mochi list card: the site icon (or the site's initial), title, and subtitle. A
+ * site with several accounts shows their count and opens its own page.
+ */
 @Composable
 fun PasswordListItem(
     title: String,
@@ -40,77 +40,50 @@ fun PasswordListItem(
     icon: ImageBitmap? = null,
     accountCount: Int? = null,
 ) {
-    Card(
+    MochiListRow(
+        title = title,
+        subtitle = subtitle,
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().padding(vertical = 2.dp),
-        shape = RectangleShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(0.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.size(48.dp)) {
-                Box(
-                    modifier =
-                        Modifier.matchParentSize()
-                            .clip(CircleShape)
-                            .background(
-                                if (icon == null) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (icon != null) {
-                        // Decorative: the title next to it names the site.
-                        Image(
-                            bitmap = icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    } else {
-                        Text(
-                            text = fallbackChar.uppercase(),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
+        modifier = modifier,
+        leading = { SiteAvatar(icon, fallbackChar) },
+        leadingSize = AvatarSize,
+        chevron = accountCount != null,
+        trailing =
+            accountCount?.let { count ->
+                {
+                    val countDescription =
+                        pluralStringResource(R.plurals.vault_group_accounts, count, count)
+                    MochiBadge(
+                        text = count.toString(),
+                        // A count, not an alert: Mochi's default badge is red.
+                        color = MochiTheme.colorScheme.secondaryContainer,
+                        contentColor = MochiTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.semantics { contentDescription = countDescription },
+                    )
                 }
-            }
-
-            ItemText(title, subtitle, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
-            if (accountCount != null) {
-                val countDescription =
-                    pluralStringResource(R.plurals.vault_group_accounts, accountCount, accountCount)
-                Badge(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.semantics { contentDescription = countDescription },
-                ) {
-                    Text(accountCount.toString())
-                }
-            }
-        }
-    }
+            },
+    )
 }
 
+/** The site icon as it is, or the site's initial in a circle when there is no icon. */
 @Composable
-private fun ItemText(title: String, subtitle: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+private fun SiteAvatar(icon: ImageBitmap?, fallbackChar: String) {
+    val colors = MochiTheme.colorScheme
+    Box(
+        modifier =
+            if (icon != null) Modifier.fillMaxSize()
+            else Modifier.fillMaxSize().clip(CircleShape).background(colors.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (icon != null) {
+            // Decorative: the title next to it names the site.
+            Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(SiteIconSize))
+        } else {
+            Text(
+                text = fallbackChar.uppercase(),
+                style = MochiTheme.textStyles.titleMedium,
+                color = colors.onPrimaryContainer,
+            )
+        }
     }
 }
