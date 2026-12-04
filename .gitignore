@@ -7,6 +7,8 @@
 .DS_Store
 # Every module's (and build-logic's) build output.
 build/
+# IDE compile output (VS Code Java, Eclipse Buildship), copies of the sources.
+bin/
 /captures
 .externalNativeBuild
 .cxx
