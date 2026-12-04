@@ -18,7 +18,7 @@ class UpdatePolicyTest {
             releases.map { it.tagName },
         )
         assertEquals(
-            "https://github.com/kudanilll/kupass/releases/download/v3.1.0-beta.3/kupass-v3.1.0-beta.3.apk",
+            "https://github.com/nielcode-oss/kupass/releases/download/v3.1.0-beta.3/kupass-v3.1.0-beta.3.apk",
             releases[1].assets[0].url,
         )
         assertEquals(5_242_880L, releases[1].assets[0].size)
@@ -101,9 +101,9 @@ class UpdatePolicyTest {
 
     private companion object {
         fun apkUrl(tag: String) =
-            "https://github.com/kudanilll/kupass/releases/download/$tag/kupass-$tag.apk"
+            "https://github.com/nielcode-oss/kupass/releases/download/$tag/kupass-$tag.apk"
 
-        fun pageUrl(tag: String) = "https://github.com/kudanilll/kupass/releases/tag/$tag"
+        fun pageUrl(tag: String) = "https://github.com/nielcode-oss/kupass/releases/tag/$tag"
 
         fun release(tag: String, apk: Boolean = true, checksum: Boolean = true): String {
             val assets =

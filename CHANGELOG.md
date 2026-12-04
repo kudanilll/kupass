@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kupass moved to [github.com/nielcode-oss/kupass](https://github.com/nielcode-oss/kupass). Update checks, the security report links and the docs use the new address.
 - A new color palette: a deep green (`#0C6A4B`) with grey-green, sage and cream in the light theme, and mint on dark teal in the dark theme. The app icon and the splash screen use it too.
 
 - The code is split into core modules (security, data, design system) built with shared Gradle convention plugins. The app behaves exactly as before, and CI now checks every module.
@@ -119,12 +120,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0] - 2024-02-11
 
-See the [GitHub release](https://github.com/kudanilll/kupass/releases/tag/v2.0.0).
+See the [GitHub release](https://github.com/nielcode-oss/kupass/releases/tag/v2.0.0).
 
 ## [1.0.0] - 2023-10-26
 
-See the [GitHub release](https://github.com/kudanilll/kupass/releases/tag/v1.0.0).
+See the [GitHub release](https://github.com/nielcode-oss/kupass/releases/tag/v1.0.0).
 
-[Unreleased]: https://github.com/kudanilll/kupass/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/kudanilll/kupass/compare/v1.0.0...v2.0.0
-[1.0.0]: https://github.com/kudanilll/kupass/releases/tag/v1.0.0
+[Unreleased]: https://github.com/nielcode-oss/kupass/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/nielcode-oss/kupass/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/nielcode-oss/kupass/releases/tag/v1.0.0

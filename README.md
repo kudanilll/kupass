@@ -44,7 +44,7 @@ When you open it, Kupass asks GitHub for its list of releases, at most once an h
 
 ## Download
 
-Download the APK from [GitHub Releases](https://github.com/kudanilll/kupass/releases). Kupass needs Android 8.1 (API 27) or newer.
+Download the APK from [GitHub Releases](https://github.com/nielcode-oss/kupass/releases). Kupass needs Android 8.1 (API 27) or newer.
 
 If the release has a `.sha256` file next to the APK, download both into the same folder and check the APK before you install it:
 
@@ -57,7 +57,7 @@ sha256sum -c kupass-vX.Y.Z.apk.sha256
 You need JDK 21 and the Android SDK with platform 37. Gradle finds the SDK through `ANDROID_HOME` or the `sdk.dir` line in `local.properties`, which Android Studio writes for you.
 
 ```bash
-git clone https://github.com/kudanilll/kupass.git
+git clone https://github.com/nielcode-oss/kupass.git
 cd kupass
 ./gradlew :app:assembleDebug
 ```
