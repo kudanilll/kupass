@@ -50,8 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Site icons are always enabled when an entry has a public domain and the build has a Favget API key; the Settings toggle was removed. When the URL is empty, a single-word site name such as `GitHub` tries `github.com`.
 - Dynamic colors now default to enabled on supported devices, and the open-source licenses screen follows Kupass's selected color scheme.
 - Tightened the spacing between the bottom navigation and add button, added a subtle navigation shadow, and removed the duplicate add button from the empty-vault state.
-- Updated the build toolchain to the latest stable releases: Android Gradle Plugin 9.5.1, Gradle 9.9.1 (checksum-verified wrapper), Kotlin 2.4.21 (Compose compiler and serialization plugin), and KSP 2.3.13.
-- Updated development tooling: Spotless 8.11.0, Compose detekt rules 0.6.8, and the SHA-pinned upload-artifact action 7.0.2.
+- Updated the build toolchain to the latest stable releases: Android Gradle Plugin 9.5.3, Gradle 9.9.3 (checksum-verified wrapper), Kotlin 2.4.21 (Compose compiler and serialization plugin), and KSP 2.3.13.
+- Updated development tooling: Spotless 8.11.0, detekt 2.0.0-alpha.7 with Compose detekt rules 0.6.10, and the SHA-pinned upload-artifact action 7.0.2.
 - Updated libraries: Compose BOM 2026.09.00, Room 2.8.5, OSS Licenses 17.5.2 (plugin 0.13.0), kotlinx.coroutines 1.11.0, AndroidX Annotation 1.11.0, and Robolectric 4.18-beta-1 (Android 17 / API 37 support for tests).
 - Navigation now uses Jetpack Navigation 3 (1.2.1). A new page slides in from the right, like on iOS, while the page under it drifts left and dims. Closing it, by the back button or the back gesture, slides it back out. The license pages in Settings open and close the same way, and swiping between Vault, Data, and Settings is unchanged.
 - Kupass draws its own set of the icons it uses instead of including the whole Material icons library, so the release APK is smaller (about 3.7 MB).

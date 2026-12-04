@@ -72,12 +72,12 @@ class SiteIconRepository(
         }
     }
 
-    override fun peek(domain: String): ImageBitmap? = icons.get(domain)
+    override fun peek(domain: String): ImageBitmap? = icons[domain]
 
     override suspend fun load(domain: String): ImageBitmap? {
         val iconSource = source ?: return null
         restored.await()
-        return icons.get(domain)
+        return icons[domain]
             ?: storedIcon(domain)
             ?: pendingFetch(iconSource, domain)?.run {
                 start()

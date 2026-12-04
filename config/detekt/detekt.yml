@@ -1,5 +1,5 @@
 # Overrides on top of detekt's default config (buildUponDefaultConfig = true).
-# Only Compose-driven adjustments live here; everything else keeps the defaults.
+# Mostly Compose-driven adjustments; everything else keeps the defaults.
 
 empty-blocks:
   EmptyFunctionBlock:
@@ -19,6 +19,9 @@ style:
     ignoreCompanionObjectPropertyDeclaration: true
   UnusedPrivateFunction:
     ignoreAnnotated: ['Preview']
+  StringShouldBeRawString:
+    # Test data spells out \r, \t and the BOM on purpose; a raw string can't show them.
+    excludes: ['**/test/**']
 
 complexity:
   LongParameterList:
