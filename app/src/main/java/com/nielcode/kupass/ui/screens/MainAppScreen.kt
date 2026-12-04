@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -426,6 +427,12 @@ internal fun MainPager(
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val pageContentPadding = PaddingValues(bottom = BottomNavHeight + navigationBar)
 
+    // currentPage flips halfway, so a tap two tabs away highlighted the middle tab and moved the
+    // add button (and so the bar) mid-transition. targetPage flips after a short drag that may
+    // still snap back, so it is only followed once the finger is up (tap, fling, or snap back).
+    val dragged by pagerState.interactionSource.collectIsDraggedAsState()
+    val targetTab = MainTab.entries[if (dragged) pagerState.currentPage else pagerState.targetPage]
+
     Box(modifier = modifier.fillMaxSize().nestedScroll(hideOnScroll)) {
         HorizontalPager(
             state = pagerState,
@@ -437,13 +444,13 @@ internal fun MainPager(
             }
         }
         AnimatedVisibility(
-            visible = bottomBarVisible || pagerState.currentPage == MainTab.Data.ordinal,
+            visible = bottomBarVisible || targetTab == MainTab.Data,
             enter = slideInVertically(navSpring()) { it } + fadeIn(navSpring()),
             exit = slideOutVertically(navSpring()) { it } + fadeOut(navSpring()),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             BottomNav(
-                currentTab = MainTab.entries[pagerState.currentPage],
+                currentTab = targetTab,
                 onTabClick = { tab ->
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(
