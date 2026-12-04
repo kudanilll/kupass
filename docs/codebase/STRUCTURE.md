@@ -73,7 +73,7 @@ com/nielcode/kupass/
 │   │   ├── FlowDefaults.kt        `WhileUiSubscribed`, `recoverable {}` (I/O, SecurityException, crypto, SQL)
 │   │   ├── VaultEvent.kt          one-shot UI events (toasts) shared by Home and Backup
 │   │   ├── PageInsets.kt          `pagerPageInsets()`: pager pages take top/side insets, bottom comes from the floating nav
-│   │   ├── home/                  HomeScreen (stateless), HomeViewModel (list, search, delete), components/{VaultList, PasswordListItem, SwipeToDeleteRow, RightwardDeleteGesture, VaultListSkeleton}
+│   │   ├── home/                  HomeScreen (stateless), HomeViewModel (list, search, delete), components/{VaultList, VaultSearchBar, PasswordListItem, SwipeToDeleteRow, RightwardDeleteGesture, VaultListSkeleton}
 │   │   ├── data/DataScreen.kt     export and import rows, each in its own section
 │   │   ├── data/BackupPasswordDialog.kt  export/import password dialogs + progress
 │   │   ├── data/BackupViewModel.kt  auth-bound export token/password, strict JSON/Google CSV import, encrypted-import prompt, synchronous busy state, events

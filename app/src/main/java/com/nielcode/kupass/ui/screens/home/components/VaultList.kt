@@ -6,7 +6,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,12 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberOverscrollEffect
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,15 +24,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.nielcode.kupass.R
 import com.nielcode.kupass.data.local.db.PasswordEntity
@@ -47,20 +35,18 @@ import com.nielcode.kupass.data.siteicon.SiteIcons
 import com.nielcode.kupass.data.siteicon.siteDomainOf
 import com.nielcode.kupass.ui.components.BottomFade
 import com.nielcode.kupass.ui.components.EmptyState
-import com.nielcode.kupass.ui.components.KupassSearchField
-import com.nielcode.kupass.ui.components.mergeButtonLabel
 import com.nielcode.kupass.ui.components.stretchWhenContentFits
 import com.nielcode.kupass.ui.icons.KupassIcons
 import com.nielcode.kupass.ui.screens.home.VaultGroup
 import com.nielcode.kupass.ui.screens.home.groupVault
-import ui.feice.mochi.basic.MochiButtonStyle
-import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.list.mochiListSection
-import ui.feice.mochi.theme.LocalContentColor
 import ui.feice.mochi.theme.MochiTheme
 
 private const val EMPTY_STATE_HEIGHT_FRACTION = 0.7f
+
+/** Space beside the Mochi card; the headline and search bar line up with it. */
+internal val ListSide = 16.dp
 
 /**
  * A shared list for site rows on Home and individual accounts on a site's page.
@@ -69,6 +55,8 @@ private const val EMPTY_STATE_HEIGHT_FRACTION = 0.7f
  * @param siteIcons icon loader, or null when site icons are turned off.
  * @param loading true while the vault is still being read; shows placeholder rows, not the empty
  *   state.
+ * @param contentPadding top: the status bar the list scrolls under (Home); bottom: the space below
+ *   the last row.
  */
 @Composable
 fun VaultList(
@@ -99,6 +87,7 @@ fun VaultList(
             else groupVault(passwords)
         }
     val listState = rememberLazyListState()
+    val statusBar = contentPadding.calculateTopPadding()
     val scrolls = listState.canScrollForward || listState.canScrollBackward
     val overscroll = rememberOverscrollEffect()
     LaunchedEffect(searchActive) {
@@ -110,21 +99,21 @@ fun VaultList(
             state = listState,
             userScrollEnabled = scrolls,
             overscrollEffect = if (scrolls) overscroll else null,
-            // Sides for the Mochi card; the headline and search bar line up with it.
+            // Sides for the Mochi card; the headline and search bar line up with it. The top is
+            // the status bar on Home: the headline scrolls under it, behind the search bar's fade.
             contentPadding =
-                PaddingValues(16.dp, 0.dp, 16.dp, contentPadding.calculateBottomPadding()),
+                PaddingValues(
+                    ListSide,
+                    statusBar,
+                    ListSide,
+                    contentPadding.calculateBottomPadding(),
+                ),
         ) {
             item(key = "headline", contentType = "headline") {
                 VaultHeadline(showHeadline && !searchActive)
             }
             if (search != null)
-                stickyHeader(key = "search", contentType = "search") {
-                    VaultSearchBar(
-                        state = search,
-                        active = searchActive,
-                        onActiveChange = onSearchActiveChange,
-                    )
-                }
+                vaultSearchBar(search, searchActive, onSearchActiveChange, listState, statusBar)
             if (loading) {
                 item(key = "loading", contentType = "loading") { VaultListSkeleton() }
             } else if (matching.isEmpty()) {
@@ -233,83 +222,6 @@ private fun LazyListScope.accountRows(
                 accountList = accountList,
             )
         }
-    }
-}
-
-@Composable
-private fun VaultSearchBar(
-    state: TextFieldState,
-    active: Boolean,
-    onActiveChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val surface = MochiTheme.colorScheme.background
-    Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(surface, surface.copy(alpha = 0.7f), Color.Transparent)
-                    )
-                )
-    ) {
-        VaultSearchInput(state, active, onActiveChange)
-    }
-}
-
-@Composable
-private fun VaultSearchInput(
-    state: TextFieldState,
-    active: Boolean,
-    onActiveChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val closeSearch: () -> Unit = {
-        focusManager.clearFocus()
-        keyboard?.hide()
-    }
-    // VaultSearchAction is the clear button: Mochi's own has a fixed Chinese TalkBack label.
-    KupassSearchField(
-        value = state.text.toString(),
-        onValueChange = { state.setTextAndPlaceCursorAtEnd(it) },
-        placeholder = stringResource(R.string.search_hint),
-        leading = {
-            Icon(KupassIcons.Search, contentDescription = null, tint = LocalContentColor.current)
-        },
-        trailing =
-            if (active || state.text.isNotEmpty()) {
-                { VaultSearchAction(state = state, onClose = closeSearch) }
-            } else null,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { closeSearch() }),
-        modifier =
-            modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp).onFocusChanged {
-                onActiveChange(it.hasFocus)
-            },
-    )
-}
-
-@Composable
-private fun VaultSearchAction(
-    state: TextFieldState,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val hasText = state.text.isNotEmpty()
-    MochiIconButton(
-        onClick = { if (hasText) state.clearText() else onClose() },
-        modifier = modifier.mergeButtonLabel(),
-        style = MochiButtonStyle.Text,
-    ) {
-        Icon(
-            KupassIcons.Close,
-            contentDescription =
-                stringResource(if (hasText) R.string.search_clear else R.string.search_close),
-            tint = LocalContentColor.current,
-        )
     }
 }
 

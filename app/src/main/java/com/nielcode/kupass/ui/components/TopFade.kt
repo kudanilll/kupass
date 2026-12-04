@@ -12,7 +12,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ui.feice.mochi.theme.MochiTheme
 
-private val TopFadeLength = 32.dp
+private const val MIDPOINT = 0.5f
+private const val MIDPOINT_ALPHA = 0.8f
+
+/** How far [TopFade] reaches below the status bar. */
+internal val TopFadeLength = 32.dp
 
 /**
  * Scrim for content scrolling under the transparent status bar, the top twin of [BottomFade]:
@@ -23,15 +27,16 @@ fun TopFade(statusBar: Dp, modifier: Modifier = Modifier) {
     val page = MochiTheme.colorScheme.background
     Box(
         modifier =
-            modifier
-                .fillMaxWidth()
-                .height(statusBar + TopFadeLength)
-                .background(
-                    Brush.verticalGradient(
-                        0f to page,
-                        0.5f to page.copy(alpha = 0.8f),
-                        1f to Color.Transparent,
-                    )
-                )
+            modifier.fillMaxWidth().height(statusBar + TopFadeLength).background(topFadeBrush(page))
     )
 }
+
+/** [TopFade]'s gradient, from [page] at y = 0 to clear at [height] (the whole area by default). */
+internal fun topFadeBrush(page: Color, height: Float = Float.POSITIVE_INFINITY): Brush =
+    Brush.verticalGradient(
+        0f to page,
+        MIDPOINT to page.copy(alpha = MIDPOINT_ALPHA),
+        1f to Color.Transparent,
+        startY = 0f,
+        endY = height,
+    )
