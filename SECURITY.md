@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Security fixes go into the latest release on [GitHub Releases](https://github.com/kudanilll/kupass/releases). Before reporting, please check that the problem still happens on the latest release or on `master`.
+Security fixes go into the latest release on [GitHub Releases](https://github.com/nielcode-oss/kupass/releases). Before reporting, please check that the problem still happens on the latest release or on `master`.
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately through GitHub: open the repository's [Security tab](https://github.com/kudanilll/kupass/security) and choose "Report a vulnerability", or go straight to the [advisory form](https://github.com/kudanilll/kupass/security/advisories/new). Please don't open a public issue, discussion, or pull request about a vulnerability.
+Report vulnerabilities privately through GitHub: open the repository's [Security tab](https://github.com/nielcode-oss/kupass/security) and choose "Report a vulnerability", or go straight to the [advisory form](https://github.com/nielcode-oss/kupass/security/advisories/new). Please don't open a public issue, discussion, or pull request about a vulnerability.
 
 A useful report includes:
 

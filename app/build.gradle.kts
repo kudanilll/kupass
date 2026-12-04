@@ -37,7 +37,7 @@ android {
         // In-app updates read this release list. -Pkupass.updateFeedUrl points a QA build at a
         // local feed; see the qaFeed source set below.
         val updateFeed =
-            qaUpdateFeed ?: "https://api.github.com/repos/kudanilll/kupass/releases?per_page=20"
+            qaUpdateFeed ?: "https://api.github.com/repos/nielcode-oss/kupass/releases?per_page=20"
         buildConfigField("String", "UPDATE_FEED_URL", "\"$updateFeed\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -7,7 +7,7 @@ body:
       value: |
         Please don't paste real passwords, usernames, notes, backup files, or CSV exports here. Made-up test data is enough.
 
-        Found a security problem? Report it privately instead: https://github.com/kudanilll/kupass/security/advisories/new
+        Found a security problem? Report it privately instead: https://github.com/nielcode-oss/kupass/security/advisories/new
   - type: input
     id: app-version
     attributes:

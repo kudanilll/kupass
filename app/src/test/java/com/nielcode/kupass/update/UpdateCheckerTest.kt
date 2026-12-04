@@ -102,7 +102,7 @@ class UpdateCheckerTest {
         fun release(tag: String) =
             GitHubRelease(
                 tagName = tag,
-                pageUrl = "https://github.com/kudanilll/kupass/releases/tag/$tag",
+                pageUrl = "https://github.com/nielcode-oss/kupass/releases/tag/$tag",
                 assets =
                     listOf(
                         GitHubAsset("kupass-$tag.apk", "https://example.com/$tag.apk", 10),
