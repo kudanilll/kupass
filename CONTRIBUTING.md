@@ -21,7 +21,23 @@ For anything bigger than a small fix, open an issue first so we can agree on the
 
 ## Setup
 
-Follow [Build from source](README.md#build-from-source) in the README. You need JDK 21 and the Android SDK with platform 37. A Favget API key is optional.
+You need JDK 21 and the Android SDK with platform 37. Gradle finds the SDK through `ANDROID_HOME` or the `sdk.dir` line in `local.properties`, which Android Studio writes for you.
+
+```bash
+git clone https://github.com/nielcode-oss/kupass.git
+cd kupass
+./gradlew :app:assembleDebug
+```
+
+On Windows, use `gradlew.bat` instead of `./gradlew`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+Site icons need a Favget API key in a `secrets.properties` file at the repository root. Without it the build still works, and entries show a letter instead of an icon.
+
+```properties
+FAVGET_API_KEY=your-key
+```
+
+When `release-key.jks` is missing, release builds are signed with the debug key, so only official releases carry the release signature.
 
 Never commit `secrets.properties`, `local.properties`, or `*.jks` files. They are already in `.gitignore`.
 
