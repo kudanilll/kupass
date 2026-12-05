@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Kupass moved to [github.com/nielcode-oss/kupass](https://github.com/nielcode-oss/kupass). Update checks, the security report links and the docs use the new address.
-- A new color palette: a deep green (`#0C6A4B`) with grey-green, sage and cream in the light theme, and mint on dark teal in the dark theme. The app icon and the splash screen use it too.
+- A new color palette from the Kupass brand: deep green `#004D25` with sage, a lime-tinted accent and a pale green-cream background in the light theme, and mint green on near-black green in the dark theme. The splash screen uses it too. Every text color keeps at least 4.5:1 contrast against its background, and the selected tab and row dividers stand out in both themes. With dynamic colors on (the default on Android 12 and later) Kupass still follows the wallpaper.
 
 - The code is split into core modules (security, data, design system) built with shared Gradle convention plugins. The app behaves exactly as before, and CI now checks every module.
 - The Home tab is now called Vault (Brankas in Indonesian) and uses a padlock icon.
@@ -76,8 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The vault and Data pages scroll under the status bar the way Settings does. The vault headline fades out beneath it, and the search bar stops just below it while the list scrolls.
 - The account list of a site, account details, and the editor have a large title like iOS, in the same style as the vault's headline and always on one line: a long title shrinks to fit. It fades into a lower title bar as the content scrolls under it, and the content bounces at the ends. Each detail and editor field sits in its own card under its name, the way Settings looks. In the editor, an eye button inside the password field shows or hides it, and a row below generates one. TalkBack reads the eye button as "Hide password" while the password is shown.
 - Settings › Kupass opens the Kupass website, kupass.nielcode.com, instead of the GitHub repository.
-- A new app icon: the dotted key from the splash screen, white on the Kupass primary green. Android 13 and later can tint it with the other themed icons.
-- On Android 12 and later the splash key draws itself dot by dot, from the ring to the teeth, in 0.8 seconds. When Kupass is ready sooner, the splash screen waits for the whole key.
+- A new app icon: the Kupass key from the new logo, mint on deep green. Android 13 and later can tint it with the other themed icons.
+- The splash screen shows the same key as the app icon, in the app primary color. On Android 12 and later it builds itself from the bow to the teeth while it grows into place, in 0.6 seconds. When Kupass is ready sooner, the splash screen waits for the whole key.
 - The splash key takes the Kupass primary color instead of a fixed green. With dynamic colors on Android 12 and later, the key and the splash background take your wallpaper colors like the rest of Kupass.
 
 ### Removed

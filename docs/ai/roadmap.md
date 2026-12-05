@@ -159,6 +159,7 @@ Danil will send reference images for the redesign items, and the list may grow.
 | UX-20 | New color palette from Danil: `#0C6A4B` `#4E6F63` `#AFC7BD` `#F7F4ED` `#2F3D3A`, light and dark  | ✅ Done 2026-11-16 on `feat/palette`         |
 | UX-21 | Try the mochi-compose components on the Settings screen before deciding on a full move           | ✅ Kept 2026-12-02 on `spike/mochi-settings` |
 | UX-22 | Move every screen to mochi-compose (title bars, fields, dialogs, tab bar, autofill list)         | Built 2026-12-03 on `feat/mochi-ui`          |
+| UX-23 | Brand guidelines in the app: icon and splash key, `#004D25` palette, `DESIGN.md`                 | Built 2026-12-05 on `feat/brand-refresh`     |
 
 ### Epic E5: Lightweight & Fast (M2, size S)
 
