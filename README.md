@@ -1,90 +1,76 @@
 <p align="center">
-	<img src="/image/banner.png" alt="Kupass banner">
+	<img src="image/banner.jpg" alt="Kupass: your vault never leaves your phone">
 </p>
 
 # Kupass
 
-Kupass is an offline, open-source password manager for Android. Your vault stays on your phone: Kupass has no account or cloud sync, and it doesn't collect analytics or crash reports.
+Kupass is a password manager for Android that keeps your vault on your phone. You don't create an account, nothing syncs to a server, and every password is encrypted on the device before it is saved.
 
-## Features
+It is free, open source, and works without an internet connection.
 
-- Every field of every entry (site name, username, password, URL, and notes) is encrypted with AES-GCM, using a key kept in the Android Keystore.
-- Opening a saved account asks for your fingerprint, face, or screen lock. Other accounts then open without another prompt until Kupass has been in the background longer than the timeout you choose in Settings.
-- Backups are `.kupass` files protected by a password you choose (PBKDF2-HMAC-SHA256 and AES-256-GCM), so you can restore them on a new phone or after reinstalling. Each export asks you to authenticate first.
-- You can import a Kupass backup, an older Kupass JSON backup, or a Google Password Manager CSV export.
-- Copied passwords are cleared from the clipboard after 45 seconds.
-- Kupass blocks screenshots and screen recording, and Android cloud backup and device-to-device transfer skip the vault.
-- The app comes in English and Indonesian, with light and dark themes and Material You dynamic color.
+<p align="center">
+	<img src="image/showcase-light.jpg" alt="Kupass screens in light mode: the vault, the password generator, a saved account, and settings">
+</p>
+
+## Why Kupass
+
+### Your passwords stay on your phone
+
+Kupass saves your vault only on your phone. Every field of every account, from the site name to your notes, is encrypted with a key that Android Keystore protects and that can't be copied off the device. Kupass collects no analytics and sends no crash reports.
+
+### Sign in with your fingerprint
+
+Kupass fills usernames and passwords in apps and browsers after you confirm with your fingerprint, face, or screen lock. Until you do, the autofill suggestion just says "Kupass", so someone holding your unlocked phone can't see which accounts you have.
+
+### A strong password in one tap
+
+On a sign-up form, Kupass suggests a strong password and saves it before it fills it in, so you never lose a password you just made up. In the app, the dice button next to the password field makes a new 16-character password, and you can leave out characters that are easy to confuse, such as O and 0.
+
+### Only you can open an account
+
+Opening a saved account asks for your fingerprint, face, or screen lock. Passwords you copy are cleared from the clipboard after 45 seconds, and Android blocks screenshots and screen recordings of Kupass.
+
+### Take your vault to a new phone
+
+Export your whole vault as one file, locked with a password you choose, and restore it on any phone running Kupass. Moving from Google Password Manager? Export your passwords there and import the file into Kupass.
+
+### Updates you can trust
+
+Kupass tells you when a new version is out. It downloads the update, checks it against the SHA-256 checksum published with the release, and Android installs only an update signed with Kupass's own key.
+
+Kupass speaks English and Indonesian, and comes in light and dark themes that follow your wallpaper's colors on Android 12 and later.
+
+<p align="center">
+	<img src="image/showcase-dark.jpg" alt="Kupass screens in dark mode: the vault, the password generator, a saved account, and settings">
+</p>
 
 ## Privacy
 
-Kupass makes network requests for site icons and, in release builds, for updates. For an entry with a public domain, it sends just that domain, such as `github.com`, to the Favget icon service and keeps the icon in an encrypted cache on the phone, so it is fetched only once. For an app entry, the domain comes from the app's name or its package name (`com.instagram.android` becomes `instagram.com`), and the package name itself is never sent. Usernames, passwords, notes, and full URLs are never sent. Favget and the CDN that serves the images can see which domains you have saved. When a site blocks Favget, the Favget server may ask Google's favicon service instead, so Google can see that domain too; the request comes from Favget, not from your phone.
+Your usernames, passwords, and notes never leave your phone, unless you export a backup yourself. Kupass goes online for two things only: to ask GitHub whether a new version exists, at most once an hour, and to load site icons, which sends only a site's domain, such as `github.com`.
 
-When you open it, Kupass asks GitHub for its list of releases, at most once an hour. The request carries nothing about you, your phone, or your vault, though GitHub sees your IP address as with any website. Settings › Check for updates asks right away. When a newer release exists, Kupass offers to download and install it each time you open it until you do: it checks the APK against the SHA-256 published with the release, and Android only installs an update signed with Kupass's own key. The first time, Android asks you to allow Kupass to install apps.
-
-[SECURITY.md](SECURITY.md) explains the security model, its known limitations, and how to report a vulnerability.
-
-## Screenshots
-
-### Light mode
-
-<p align="center">
-	<img src="/image/light_home.jpg?raw=true" width="30%" alt="Light mode home screen">
-	<img src="/image/light_accessibility.jpg?raw=true" width="30%" alt="Light mode accessibility screen">
-	<img src="/image/light_password.jpg?raw=true" width="30%" alt="Light mode password screen">
-</p>
-
-### Dark mode
-
-<p align="center">
-	<img src="/image/dark_home.jpg?raw=true" width="30%" alt="Dark mode home screen">
-	<img src="/image/dark_accessibility.jpg?raw=true" width="30%" alt="Dark mode accessibility screen">
-	<img src="/image/dark_password.jpg?raw=true" width="30%" alt="Dark mode password screen">
-</p>
+[SECURITY.md](SECURITY.md) explains how Kupass protects your vault, what it can't protect against, and how to report a security problem.
 
 ## Download
 
-Download the APK from [GitHub Releases](https://github.com/nielcode-oss/kupass/releases). Kupass needs Android 8.1 (API 27) or newer.
+Download the latest APK from [GitHub Releases](https://github.com/nielcode-oss/kupass/releases/latest). Kupass needs Android 8.1 or newer. Once it is installed, Kupass offers each new version itself.
 
-If the release has a `.sha256` file next to the APK, download both into the same folder and check the APK before you install it:
+Every release also has a `.sha256` file. To check the APK before you install it, download both into the same folder and run:
 
 ```bash
 sha256sum -c kupass-vX.Y.Z.apk.sha256
 ```
 
-## Build from source
-
-You need JDK 21 and the Android SDK with platform 37. Gradle finds the SDK through `ANDROID_HOME` or the `sdk.dir` line in `local.properties`, which Android Studio writes for you.
-
-```bash
-git clone https://github.com/nielcode-oss/kupass.git
-cd kupass
-./gradlew :app:assembleDebug
-```
-
-On Windows, use `gradlew.bat` instead of `./gradlew`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`, and `./gradlew testDebugUnitTest` runs the unit tests of every module.
-
-Site icons need a Favget API key in a `secrets.properties` file at the repository root:
-
-```properties
-FAVGET_API_KEY=your-key
-```
-
-Without the key the build still works, and entries show a letter instead of an icon. When `release-key.jks` is missing, release builds are signed with the debug key, so only official releases carry the release signature. Never commit `secrets.properties` or a keystore.
-
-Kupass is written in Kotlin with Jetpack Compose and Material 3, and stores the vault with Room. [`docs/codebase/`](docs/codebase) describes the architecture.
-
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request, and report security problems privately as described in [SECURITY.md](SECURITY.md).
+Bug reports, ideas, and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build Kupass from source and what a pull request needs. Please report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Support
 
-If you appreciate my work, you can [buy me a coffee](https://www.buymeacoffee.com/kudanil) and share your feedback. Your support helps me keep improving Kupass.
+If Kupass keeps your passwords safe, you can [buy me a coffee](https://www.buymeacoffee.com/kudanil). Feedback helps just as much: open an issue and tell me what works and what doesn't.
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [`LICENSE`](LICENSE) file for the full text.
+Kupass is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [`LICENSE`](LICENSE) file for the full text.
 
 ```
 Copyright (C) 2023-present  Achmad Daniel Syahputra

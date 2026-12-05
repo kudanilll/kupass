@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-05
+
 ### Security
 
 - Autofill matches a login form inside a frame from another site (an iframe) against that frame's site, never against the page around it, so an embedded third-party frame can't receive the page's accounts.
@@ -41,7 +43,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Kupass moved to [github.com/nielcode-oss/kupass](https://github.com/nielcode-oss/kupass). Update checks, the security report links and the docs use the new address.
 - A new color palette from the Kupass brand: deep green `#004D25` with sage, a lime-tinted accent and a pale green-cream background in the light theme, and mint green on near-black green in the dark theme. The splash screen uses it too. Every text color keeps at least 4.5:1 contrast against its background, and the selected tab and row dividers stand out in both themes. With dynamic colors on (the default on Android 12 and later) Kupass still follows the wallpaper.
-
 - The code is split into core modules (security, data, design system) built with shared Gradle convention plugins. The app behaves exactly as before, and CI now checks every module.
 - The Home tab is now called Vault (Brankas in Indonesian) and uses a padlock icon.
 - Encrypted backups now use the name `kupass-backup.kupass`, with the same portable v2 encrypted JSON format. Older `.json` backups remain importable, and import detects the format from validated content rather than filenames or provider MIME types.
@@ -127,6 +128,7 @@ See the [GitHub release](https://github.com/nielcode-oss/kupass/releases/tag/v2.
 
 See the [GitHub release](https://github.com/nielcode-oss/kupass/releases/tag/v1.0.0).
 
-[Unreleased]: https://github.com/nielcode-oss/kupass/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/nielcode-oss/kupass/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/nielcode-oss/kupass/compare/v2.0.0...v3.1.0
 [2.0.0]: https://github.com/nielcode-oss/kupass/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/nielcode-oss/kupass/releases/tag/v1.0.0
