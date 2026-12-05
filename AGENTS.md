@@ -56,6 +56,7 @@ Read the relevant file **before** you work in that area:
 | [`docs/ai/rules.md`](docs/ai/rules.md)                   | Always, at the start of a task. Covers workflow, tool/skill/MCP usage, git, and reporting. |
 | [`docs/ai/prd.md`](docs/ai/prd.md)                       | You are building a feature or making a product decision.                                   |
 | [`docs/ai/best-practices.md`](docs/ai/best-practices.md) | You are writing or reviewing Kotlin/Compose/Room/security code.                            |
+| [`DESIGN.md`](DESIGN.md)                                 | You touch colors, type, the logo, the splash, or any brand or marketing asset.             |
 
 **What the code is** (`docs/codebase/`, evidence-based map generated with the `acquire-codebase-knowledge` skill):
 
